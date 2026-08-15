@@ -1,0 +1,4 @@
+{
+  "extends": "@tenvero/typescript-config/base.json",
+  "files": []
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@tenvero/database",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "db:generate": "node -e \"throw new Error('Prisma generation is introduced in Task 4')\"",
+    "db:migrate": "node -e \"throw new Error('Prisma migrations are introduced in Task 4')\"",
+    "db:seed": "node -e \"throw new Error('Database seed is introduced in Task 4')\"",
+    "lint": "eslint .",
+    "test": "vitest run --passWithNoTests",
+    "test:integration": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@tenvero/eslint-config": "workspace:*",
+    "@tenvero/typescript-config": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "tenvero",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.21.0",
+  "engines": {
+    "node": ">=24.18.0 <25",
+    "pnpm": "11.21.0"
+  },
+  "scripts": {
+    "dev": "turbo dev --parallel",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test",
+    "test:integration": "turbo test:integration",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "openapi:generate": "pnpm --filter @tenvero/api openapi:spec && pnpm --filter @tenvero/api-client generate",
+    "openapi:check": "pnpm openapi:generate && git diff --exit-code -- packages/api-client/openapi packages/api-client/src/generated",
+    "db:generate": "pnpm --filter @tenvero/database db:generate",
+    "db:migrate": "pnpm --filter @tenvero/database db:migrate",
+    "db:seed": "pnpm --filter @tenvero/database db:seed",
+    "local:up": "docker compose up -d postgres redis minio minio-init mailpit clamav",
+    "local:down": "docker compose down",
+    "local:reset": "docker compose down --volumes --remove-orphans",
+    "local:check": "node scripts/check-local-services.mjs",
+    "infra:check": "node scripts/check-terraform.mjs",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm openapi:check && pnpm infra:check"
+  },
+  "devDependencies": {
+    "@tenvero/eslint-config": "workspace:*",
+    "@tenvero/typescript-config": "workspace:*",
+    "prettier": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

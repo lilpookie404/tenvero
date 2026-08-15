@@ -1,0 +1,15 @@
+{
+  "name": "@tenvero/typescript-config",
+  "version": "0.0.0",
+  "private": true,
+  "files": [
+    "*.json"
+  ],
+  "exports": {
+    "./base.json": "./base.json",
+    "./nest.json": "./nest.json",
+    "./nextjs.json": "./nextjs.json",
+    "./library.json": "./library.json",
+    "./react-library.json": "./react-library.json"
+  }
+}

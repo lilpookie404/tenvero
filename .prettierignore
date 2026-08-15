@@ -1,0 +1,9 @@
+.next
+.turbo
+coverage
+dist
+node_modules
+packages/api-client/openapi/openapi.json
+packages/api-client/src/generated
+packages/database/src/generated
+pnpm-lock.yaml
