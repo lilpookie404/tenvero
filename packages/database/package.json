@@ -7,19 +7,28 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "db:generate": "node -e \"throw new Error('Prisma generation is introduced in Task 4')\"",
-    "db:migrate": "node -e \"throw new Error('Prisma migrations are introduced in Task 4')\"",
-    "db:seed": "node -e \"throw new Error('Database seed is introduced in Task 4')\"",
+    "build": "prisma generate && tsc -p tsconfig.json",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:reset": "prisma migrate reset --force",
+    "db:seed": "tsx prisma/seed.ts",
     "lint": "eslint .",
-    "test": "vitest run --passWithNoTests",
-    "test:integration": "vitest run --passWithNoTests",
-    "typecheck": "tsc --noEmit"
+    "test": "vitest run --passWithNoTests --exclude '**/*.integration.test.ts'",
+    "test:integration": "vitest run src/database.integration.test.ts",
+    "typecheck": "prisma generate && tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "catalog:",
+    "@prisma/client": "catalog:",
+    "pg": "catalog:"
   },
   "devDependencies": {
     "@tenvero/eslint-config": "workspace:*",
     "@tenvero/typescript-config": "workspace:*",
     "eslint": "catalog:",
+    "@types/pg": "catalog:",
+    "prisma": "catalog:",
+    "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

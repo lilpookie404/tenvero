@@ -1,1 +1,2 @@
-export const DATABASE_PACKAGE_READY = false
+export { createDatabaseClient, type TenveroDatabase } from './client.js'
+export { Prisma } from './generated/client.js'

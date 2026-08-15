@@ -3,6 +3,9 @@ packages:
   - packages/*
 
 allowBuilds:
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true
   unrs-resolver: true
 
 catalog:
@@ -11,8 +14,11 @@ catalog:
   '@nestjs/core': 11.2.1
   '@nestjs/platform-express': 11.2.1
   '@nestjs/cli': 11.0.24
+  '@prisma/adapter-pg': 7.9.1
+  '@prisma/client': 7.9.1
   '@tailwindcss/postcss': 4.3.3
   '@types/node': 26.2.0
+  '@types/pg': 8.21.0
   '@types/react': 19.2.18
   '@types/react-dom': 19.2.4
   eslint: 9.39.5
@@ -23,12 +29,15 @@ catalog:
   next: 16.3.1
   postcss: 8.5.6
   prettier: 3.9.6
+  prisma: 7.9.1
+  pg: 8.23.0
   react: 19.2.8
   react-dom: 19.2.8
   reflect-metadata: 0.2.2
   rxjs: 7.8.2
   tailwindcss: 4.3.3
   turbo: 2.10.10
+  tsx: 4.23.12
   typescript: 5.9.3
   typescript-eslint: 8.67.0
   vitest: 4.1.10
