@@ -13,6 +13,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@tenvero/api-client": "workspace:*",
+    "@tenvero/config": "workspace:*",
+    "@tenvero/ui": "workspace:*",
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

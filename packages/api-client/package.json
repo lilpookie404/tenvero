@@ -14,10 +14,15 @@
     "test:integration": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "openapi-fetch": "catalog:"
+  },
   "devDependencies": {
     "@tenvero/eslint-config": "workspace:*",
     "@tenvero/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
     "eslint": "catalog:",
+    "openapi-typescript": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

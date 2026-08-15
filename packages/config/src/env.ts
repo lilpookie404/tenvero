@@ -1,4 +1,5 @@
 import { z } from 'zod'
+export { parseWebEnv, type WebEnvironment } from './web.js'
 
 const ApiEnvironmentSchema = z
   .object({
@@ -21,16 +22,7 @@ const ApiEnvironmentSchema = z
   })
   .readonly()
 
-const WebEnvironmentSchema = z
-  .object({
-    API_INTERNAL_URL: z.url(),
-    APP_ORIGIN: z.url(),
-    NEXT_PUBLIC_APP_ENV: z.enum(['local', 'staging', 'production']).default('local'),
-  })
-  .readonly()
-
 export type ApiEnvironment = z.infer<typeof ApiEnvironmentSchema>
-export type WebEnvironment = z.infer<typeof WebEnvironmentSchema>
 
 function formatEnvironmentError(result: z.ZodError): string {
   return result.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`).join('; ')
@@ -41,16 +33,6 @@ export function parseApiEnv(source: Record<string, string | undefined>): ApiEnvi
 
   if (!result.success) {
     throw new Error(`Invalid API environment: ${formatEnvironmentError(result.error)}`)
-  }
-
-  return result.data
-}
-
-export function parseWebEnv(source: Record<string, string | undefined>): WebEnvironment {
-  const result = WebEnvironmentSchema.safeParse(source)
-
-  if (!result.success) {
-    throw new Error(`Invalid web environment: ${formatEnvironmentError(result.error)}`)
   }
 
   return result.data

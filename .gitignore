@@ -13,7 +13,6 @@ coverage/
 .idea/
 .vscode/
 packages/database/src/generated/
-packages/api-client/src/generated/
 terraform.tfstate
 terraform.tfstate.*
 .terraform/
