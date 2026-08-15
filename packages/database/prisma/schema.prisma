@@ -1,8 +1,10 @@
 generator client {
-  provider     = "prisma-client"
-  output       = "../src/generated"
-  moduleFormat = "esm"
-  runtime      = "nodejs"
+  provider               = "prisma-client"
+  output                 = "../src/generated"
+  moduleFormat           = "esm"
+  runtime                = "nodejs"
+  generatedFileExtension = "ts"
+  importFileExtension    = "js"
 }
 
 datasource db {

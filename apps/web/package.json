@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "build": "next build",
-    "dev": "next dev",
+    "dev": "next dev --port 3000",
     "lint": "eslint .",
     "start": "next start",
-    "test": "vitest run --passWithNoTests",
-    "test:integration": "vitest run --passWithNoTests",
+    "test": "vitest run src --passWithNoTests",
+    "test:integration": "vitest run src --passWithNoTests",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -9,7 +9,7 @@
     "pnpm": "11.21.0"
   },
   "scripts": {
-    "dev": "turbo dev --parallel",
+    "dev": "turbo watch dev --ui=stream --env-mode=loose",
     "build": "turbo build",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
@@ -18,7 +18,7 @@
     "test:integration": "turbo test:integration",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "openapi:generate": "pnpm --filter @tenvero/api openapi:spec && pnpm --filter @tenvero/api-client generate",
+    "openapi:generate": "turbo openapi:spec --filter=@tenvero/api && pnpm --filter @tenvero/api-client generate",
     "openapi:check": "pnpm openapi:generate && git diff --exit-code -- packages/api-client/openapi packages/api-client/src/generated",
     "db:generate": "pnpm --filter @tenvero/database db:generate",
     "db:migrate": "pnpm --filter @tenvero/database db:migrate",
@@ -27,6 +27,8 @@
     "local:down": "docker compose down",
     "local:reset": "docker compose down --volumes --remove-orphans",
     "local:check": "node scripts/check-local-services.mjs",
+    "local:staging:up": "docker compose --profile staging up --build -d --wait --wait-timeout 300",
+    "local:staging:check": "node scripts/smoke-local-staging.mjs",
     "infra:check": "node scripts/check-terraform.mjs",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm openapi:check && pnpm infra:check"
   },

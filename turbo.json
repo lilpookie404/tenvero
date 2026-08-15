@@ -7,6 +7,7 @@
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "dev": {
+      "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
     },
@@ -15,7 +16,7 @@
       "outputs": []
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"],
+      "dependsOn": ["^build", "^typecheck"],
       "outputs": []
     },
     "test": {
@@ -23,6 +24,7 @@
       "outputs": ["coverage/**"]
     },
     "test:integration": {
+      "dependsOn": ["^build"],
       "cache": false,
       "outputs": ["coverage/**"]
     },

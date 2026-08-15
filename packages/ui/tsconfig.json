@@ -1,5 +1,5 @@
 {
   "extends": "@tenvero/typescript-config/react-library.json",
-  "compilerOptions": { "rootDir": "src" },
+  "compilerOptions": { "outDir": "dist", "rootDir": "src" },
   "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

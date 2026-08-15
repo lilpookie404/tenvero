@@ -1,6 +1,7 @@
 {
   "extends": "@tenvero/typescript-config/nest.json",
   "compilerOptions": {
+    "outDir": "dist",
     "rootDir": "src"
   },
   "include": ["src/**/*.ts", "test/**/*.ts"]
