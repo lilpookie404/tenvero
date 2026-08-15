@@ -1,11 +1,9 @@
 import 'reflect-metadata'
-import { NestFactory } from '@nestjs/core'
-import { AppModule } from './app.module.js'
+import type { ApiEnvironment } from '@tenvero/config'
+import { configureApplication, createApplication } from './bootstrap.js'
+import { API_ENVIRONMENT } from './config/api-environment.js'
 
-async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule)
-  app.enableShutdownHooks()
-  await app.listen(Number(process.env.PORT ?? 4000), '0.0.0.0')
-}
-
-await bootstrap()
+const app = await createApplication()
+configureApplication(app)
+const environment = app.get<ApiEnvironment>(API_ENVIRONMENT)
+await app.listen(environment.PORT, '0.0.0.0')
