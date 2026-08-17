@@ -3,7 +3,7 @@ import { constants } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
-const repositoryRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const terraformRoot = path.join(repositoryRoot, 'infra', 'terraform')
 
 try {
