@@ -35,6 +35,15 @@ describe('runtime environment parsing', () => {
     expect(() => parseApiEnv(missingDatabase)).toThrow('Invalid API environment')
   })
 
+  it('uses the AWS credential chain when static S3 credentials are absent', () => {
+    const { S3_ACCESS_KEY: _accessKey, S3_SECRET_KEY: _secretKey, ...roleBasedEnv } = completeApiEnv
+
+    const env = parseApiEnv(roleBasedEnv)
+
+    expect(env.S3_ACCESS_KEY).toBeUndefined()
+    expect(env.S3_SECRET_KEY).toBeUndefined()
+  })
+
   it('parses the server-only web origins', () => {
     const env = parseWebEnv({
       API_INTERNAL_URL: 'http://localhost:4000',

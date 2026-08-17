@@ -11,14 +11,23 @@ const ApiEnvironmentSchema = z
     S3_ENDPOINT: z.url(),
     S3_REGION: z.string().min(1),
     S3_BUCKET: z.string().min(3),
-    S3_ACCESS_KEY: z.string().min(1),
-    S3_SECRET_KEY: z.string().min(8),
+    S3_ACCESS_KEY: z.string().min(1).optional(),
+    S3_SECRET_KEY: z.string().min(8).optional(),
     SMTP_HOST: z.string().min(1),
     SMTP_PORT: z.coerce.number().int().min(1).max(65_535),
     CLAMAV_HOST: z.string().min(1),
     CLAMAV_PORT: z.coerce.number().int().min(1).max(65_535),
     WEB_ORIGIN: z.url(),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+  })
+  .superRefine((environment, context) => {
+    if (Boolean(environment.S3_ACCESS_KEY) !== Boolean(environment.S3_SECRET_KEY)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['S3_ACCESS_KEY'],
+        message: 'S3 access key and secret key must be provided together',
+      })
+    }
   })
   .readonly()
 

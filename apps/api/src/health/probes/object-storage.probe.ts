@@ -11,14 +11,19 @@ export class ObjectStorageProbe implements DependencyProbe, OnModuleDestroy {
 
   constructor(@Inject(API_ENVIRONMENT) environment: ApiEnvironment) {
     this.bucket = environment.S3_BUCKET
+    const credentials =
+      environment.S3_ACCESS_KEY && environment.S3_SECRET_KEY
+        ? {
+            accessKeyId: environment.S3_ACCESS_KEY,
+            secretAccessKey: environment.S3_SECRET_KEY,
+          }
+        : undefined
+
     this.client = new S3Client({
       endpoint: environment.S3_ENDPOINT,
       region: environment.S3_REGION,
       forcePathStyle: true,
-      credentials: {
-        accessKeyId: environment.S3_ACCESS_KEY,
-        secretAccessKey: environment.S3_SECRET_KEY,
-      },
+      ...(credentials ? { credentials } : {}),
       requestHandler: { requestTimeout: 2_000, connectionTimeout: 2_000 },
     })
   }
