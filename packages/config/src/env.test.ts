@@ -36,7 +36,11 @@ describe('runtime environment parsing', () => {
   })
 
   it('uses the AWS credential chain when static S3 credentials are absent', () => {
-    const { S3_ACCESS_KEY: _accessKey, S3_SECRET_KEY: _secretKey, ...roleBasedEnv } = completeApiEnv
+    const roleBasedEnv = {
+      ...completeApiEnv,
+      S3_ACCESS_KEY: undefined,
+      S3_SECRET_KEY: undefined,
+    }
 
     const env = parseApiEnv(roleBasedEnv)
 
