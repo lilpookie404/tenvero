@@ -1,6 +1,6 @@
 # AWS Staging Bootstrap and Deployment Readiness
 
-> **STOP:** This repository only models the future AWS staging environment. Do not execute cloud-changing Terraform operations until a dedicated Tenvero account, funding, a positive monthly budget, and an explicit deployment approval all exist.
+> **STOP — NO TERRAFORM APPLY:** This repository only models the future AWS staging environment. Terraform must not be applied until funding is available, a positive monthly budget has been approved, and explicit deployment approval exists. Do not create an AWS account, credentials, cloud resources, custom domain, paid registry, deploy workflow, or registry image from this runbook.
 
 ## Current safe workflow
 
@@ -11,6 +11,10 @@ pnpm infra:check
 ```
 
 The gate uses Terraform `1.15.8`, AWS provider `6.57.1`, TFLint AWS ruleset `0.48.0`, and mocked provider tests. It formats, initializes with the backend disabled, validates, tests, lints, and scans the configuration. If native tools are absent, the script uses pinned Docker images.
+
+The safe gate executes `terraform init -backend=false`, `terraform validate`, and `terraform test`; it never plans against or applies to AWS. Every `.tftest.hcl` provider is mocked. Provider/tool downloads may require ordinary registry network access, but no AWS credential is required or read.
+
+Do not add credentials to `.env`, shell history, Terraform variables, GitHub secrets, or state for this phase. If `pnpm infra:check` asks for AWS credentials or attempts an AWS API call, stop and investigate rather than supplying credentials.
 
 ## Approval prerequisites
 
@@ -53,9 +57,11 @@ The bootstrap role currently has state, native lockfile, and state-KMS-key acces
 
 ## Future execution sequence
 
-After every prerequisite is approved, a human operator should review the bootstrap plan locally, create the bootstrap resources under break-glass controls, configure the partial S3 backend with the approved bucket name, and then review the staging plan. The state bootstrap and staging composition remain separate to avoid a backend dependency cycle.
+There is no executable deployment procedure in the foundation phase. After every prerequisite is approved, a separately reviewed runbook may authorize a human operator to review the bootstrap plan, create bootstrap resources under break-glass controls, configure the partial S3 backend with the approved bucket name and KMS key, and then review the staging plan. The state bootstrap and staging composition remain separate to avoid a backend dependency cycle.
 
 Stop immediately if a plan contains a NAT Gateway, public database or bucket, more than one web/API task, more than one Redis node, a second RDS availability zone, an unrestricted GitHub OIDC subject, or a non-positive budget.
+
+Do not infer approval from the presence of Terraform files, passing mocked tests, or this future sequence. Until all prerequisites are recorded, `terraform apply` remains prohibited.
 
 ## Required staging outputs
 
