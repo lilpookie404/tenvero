@@ -58,7 +58,10 @@ jobs:
       - name: Start local dependencies
         run: >-
           docker compose up -d --wait --wait-timeout 300
-          postgres redis minio minio-init mailpit clamav
+          postgres redis minio mailpit clamav
+
+      - name: Initialize MinIO
+        run: docker compose run --rm minio-init
 
       - name: Verify local dependencies
         run: pnpm local:check
