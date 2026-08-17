@@ -45,12 +45,21 @@ run "network_ingress_is_exact_and_complete" {
   }
 
   assert {
-    condition     = length(output.ingress_rules) == 6
+    condition     = length(aws_vpc_security_group_ingress_rule.this) == 6
     error_message = "The network module must create exactly six ingress rules."
   }
 
   assert {
-    condition = output.ingress_rules == {
+    condition = {
+      for name, rule in aws_vpc_security_group_ingress_rule.this : name => {
+        source_type              = rule.cidr_ipv4 == null ? "security_group" : "cidr_ipv4"
+        source                   = rule.cidr_ipv4 == null ? rule.referenced_security_group_id : rule.cidr_ipv4
+        target_security_group_id = rule.security_group_id
+        from_port                = rule.from_port
+        to_port                  = rule.to_port
+        protocol                 = rule.ip_protocol
+      }
+      } == {
       alb_http = {
         source_type              = "cidr_ipv4"
         source                   = "0.0.0.0/0"

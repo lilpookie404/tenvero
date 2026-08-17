@@ -39,20 +39,6 @@ output "ingress_contract" {
   }
 }
 
-output "ingress_rules" {
-  description = "Complete ingress rule contract, including source type, target, ports, and protocol."
-  value = {
-    for name, rule in aws_vpc_security_group_ingress_rule.this : name => {
-      source_type              = rule.cidr_ipv4 == null ? "security_group" : "cidr_ipv4"
-      source                   = rule.cidr_ipv4 == null ? rule.referenced_security_group_id : rule.cidr_ipv4
-      target_security_group_id = rule.security_group_id
-      from_port                = rule.from_port
-      to_port                  = rule.to_port
-      protocol                 = rule.ip_protocol
-    }
-  }
-}
-
 output "smtp_egress_contract" {
   description = "Approved SMTP egress CIDR, port, and protocol."
   value = {
