@@ -12,7 +12,11 @@
       "persistent": true
     },
     "lint": {
-      "dependsOn": ["^lint"],
+      "dependsOn": ["^build", "^lint"],
+      "outputs": []
+    },
+    "@tenvero/database#lint": {
+      "dependsOn": ["build", "^build", "^lint"],
       "outputs": []
     },
     "typecheck": {

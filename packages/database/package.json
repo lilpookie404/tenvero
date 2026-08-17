@@ -17,7 +17,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:reset": "prisma migrate reset --force",
-    "db:seed": "tsx prisma/seed.ts",
+    "db:seed": "prisma generate && tsx prisma/seed.ts",
     "lint": "prisma generate && eslint .",
     "test": "vitest run src --passWithNoTests --exclude '**/*.integration.test.ts'",
     "test:integration": "vitest run src/database.integration.test.ts",
