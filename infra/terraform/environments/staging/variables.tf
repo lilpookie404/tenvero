@@ -75,6 +75,40 @@ variable "app_hostname" {
   }
 }
 
+variable "image_digests" {
+  description = "Immutable sha256 image digests for the staged web, API, and ClamAV images."
+  type = object({
+    api    = string
+    clamav = string
+    web    = string
+  })
+
+  validation {
+    condition     = alltrue([for digest in values(var.image_digests) : can(regex("^sha256:[0-9a-f]{64}$", digest))])
+    error_message = "Every image digest must be a lowercase sha256 digest."
+  }
+}
+
+variable "smtp_egress_cidr" {
+  description = "Approved SMTP provider CIDR reachable from API tasks."
+  type        = string
+
+  validation {
+    condition     = can(cidrnetmask(var.smtp_egress_cidr))
+    error_message = "The SMTP egress source must be a valid IPv4 CIDR."
+  }
+}
+
+variable "smtp_port" {
+  description = "Approved SMTP TLS port reachable from API tasks."
+  type        = number
+
+  validation {
+    condition     = contains([465, 587], var.smtp_port)
+    error_message = "SMTP egress must use implicit TLS port 465 or STARTTLS port 587."
+  }
+}
+
 variable "budget_limit_usd" {
   description = "Required monthly staging budget in USD."
   type        = number

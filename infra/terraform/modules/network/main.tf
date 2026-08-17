@@ -119,58 +119,82 @@ resource "aws_security_group" "redis" {
   tags = merge(var.tags, { Name = "${var.name}-redis" })
 }
 
-resource "aws_vpc_security_group_ingress_rule" "alb_http" {
-  security_group_id = aws_security_group.alb.id
-  description       = "Redirect public HTTP to HTTPS"
-  cidr_ipv4         = "0.0.0.0/0"
-  from_port         = 80
-  to_port           = 80
-  ip_protocol       = "tcp"
+locals {
+  security_groups = {
+    alb      = aws_security_group.alb.id
+    api      = aws_security_group.api.id
+    postgres = aws_security_group.postgres.id
+    redis    = aws_security_group.redis.id
+    web      = aws_security_group.web.id
+  }
+  ingress_rules = {
+    alb_http = {
+      target_security_group = "alb"
+      description           = "Redirect public HTTP to HTTPS"
+      cidr_ipv4             = "0.0.0.0/0"
+      source_security_group = null
+      from_port             = 80
+      to_port               = 80
+      protocol              = "tcp"
+    }
+    alb_https = {
+      target_security_group = "alb"
+      description           = "Public HTTPS"
+      cidr_ipv4             = "0.0.0.0/0"
+      source_security_group = null
+      from_port             = 443
+      to_port               = 443
+      protocol              = "tcp"
+    }
+    web_from_alb = {
+      target_security_group = "web"
+      description           = "Web traffic from the ALB"
+      cidr_ipv4             = null
+      source_security_group = "alb"
+      from_port             = 3000
+      to_port               = 3000
+      protocol              = "tcp"
+    }
+    api_from_alb = {
+      target_security_group = "api"
+      description           = "API traffic from the ALB"
+      cidr_ipv4             = null
+      source_security_group = "alb"
+      from_port             = 4000
+      to_port               = 4000
+      protocol              = "tcp"
+    }
+    postgres_from_api = {
+      target_security_group = "postgres"
+      description           = "PostgreSQL from API tasks"
+      cidr_ipv4             = null
+      source_security_group = "api"
+      from_port             = 5432
+      to_port               = 5432
+      protocol              = "tcp"
+    }
+    redis_from_api = {
+      target_security_group = "redis"
+      description           = "Redis from API tasks"
+      cidr_ipv4             = null
+      source_security_group = "api"
+      from_port             = 6379
+      to_port               = 6379
+      protocol              = "tcp"
+    }
+  }
 }
 
-resource "aws_vpc_security_group_ingress_rule" "alb_https" {
-  security_group_id = aws_security_group.alb.id
-  description       = "Public HTTPS"
-  cidr_ipv4         = "0.0.0.0/0"
-  from_port         = 443
-  to_port           = 443
-  ip_protocol       = "tcp"
-}
+resource "aws_vpc_security_group_ingress_rule" "this" {
+  for_each = local.ingress_rules
 
-resource "aws_vpc_security_group_ingress_rule" "web_from_alb" {
-  security_group_id            = aws_security_group.web.id
-  description                  = "Web traffic from the ALB"
-  referenced_security_group_id = aws_security_group.alb.id
-  from_port                    = 3000
-  to_port                      = 3000
-  ip_protocol                  = "tcp"
-}
-
-resource "aws_vpc_security_group_ingress_rule" "api_from_alb" {
-  security_group_id            = aws_security_group.api.id
-  description                  = "API traffic from the ALB"
-  referenced_security_group_id = aws_security_group.alb.id
-  from_port                    = 4000
-  to_port                      = 4000
-  ip_protocol                  = "tcp"
-}
-
-resource "aws_vpc_security_group_ingress_rule" "postgres_from_api" {
-  security_group_id            = aws_security_group.postgres.id
-  description                  = "PostgreSQL from API tasks"
-  referenced_security_group_id = aws_security_group.api.id
-  from_port                    = 5432
-  to_port                      = 5432
-  ip_protocol                  = "tcp"
-}
-
-resource "aws_vpc_security_group_ingress_rule" "redis_from_api" {
-  security_group_id            = aws_security_group.redis.id
-  description                  = "Redis from API tasks"
-  referenced_security_group_id = aws_security_group.api.id
-  from_port                    = 6379
-  to_port                      = 6379
-  ip_protocol                  = "tcp"
+  security_group_id            = local.security_groups[each.value.target_security_group]
+  description                  = each.value.description
+  cidr_ipv4                    = each.value.cidr_ipv4
+  referenced_security_group_id = each.value.source_security_group == null ? null : local.security_groups[each.value.source_security_group]
+  from_port                    = each.value.from_port
+  to_port                      = each.value.to_port
+  ip_protocol                  = each.value.protocol
 }
 
 resource "aws_vpc_security_group_egress_rule" "alb_to_web" {
@@ -247,4 +271,13 @@ resource "aws_vpc_security_group_egress_rule" "api_to_redis" {
   from_port                    = 6379
   to_port                      = 6379
   ip_protocol                  = "tcp"
+}
+
+resource "aws_vpc_security_group_egress_rule" "api_smtp" {
+  security_group_id = aws_security_group.api.id
+  description       = "SMTP TLS to the approved provider network"
+  cidr_ipv4         = var.smtp_egress_cidr
+  from_port         = var.smtp_port
+  to_port           = var.smtp_port
+  ip_protocol       = "tcp"
 }

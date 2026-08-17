@@ -122,6 +122,8 @@ resource "aws_flow_log" "vpc" {
   vpc_id          = var.vpc_id
 
   tags = merge(var.tags, { Name = "${var.name}-vpc" })
+
+  depends_on = [aws_iam_role_policy.vpc_flow]
 }
 
 resource "aws_cloudwatch_metric_alarm" "web_cpu" {

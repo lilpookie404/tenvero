@@ -1,6 +1,9 @@
 locals {
   repositories       = toset(["web", "api", "clamav"])
   application_origin = "https://${var.app_hostname}"
+  image_references = {
+    for name in local.repositories : name => "${aws_ecr_repository.this[name].repository_url}@${var.image_digests[name]}"
+  }
 }
 
 resource "aws_ecr_repository" "this" {
@@ -276,7 +279,7 @@ resource "aws_ecs_task_definition" "web" {
 
   container_definitions = jsonencode([{
     name      = "web"
-    image     = "${aws_ecr_repository.this["web"].repository_url}:staging"
+    image     = local.image_references.web
     essential = true
     portMappings = [{
       containerPort = 3000
@@ -324,7 +327,7 @@ resource "aws_ecs_task_definition" "api" {
   container_definitions = jsonencode([
     {
       name      = "api"
-      image     = "${aws_ecr_repository.this["api"].repository_url}:staging"
+      image     = local.image_references.api
       essential = true
       cpu       = 512
       memory    = 768
@@ -348,13 +351,13 @@ resource "aws_ecs_task_definition" "api" {
         { name = "S3_ENDPOINT", value = "https://s3.${var.aws_region}.amazonaws.com" },
         { name = "S3_BUCKET", value = var.media_bucket_name },
         { name = "CLAMAV_HOST", value = "127.0.0.1" },
-        { name = "CLAMAV_PORT", value = "3310" }
+        { name = "CLAMAV_PORT", value = "3310" },
+        { name = "SMTP_PORT", value = tostring(var.smtp_port) }
       ]
       secrets = [
         { name = "DATABASE_URL", valueFrom = "${var.api_runtime_secret_arn}:DATABASE_URL::" },
         { name = "REDIS_URL", valueFrom = "${var.api_runtime_secret_arn}:REDIS_URL::" },
-        { name = "SMTP_HOST", valueFrom = "${var.api_runtime_secret_arn}:SMTP_HOST::" },
-        { name = "SMTP_PORT", valueFrom = "${var.api_runtime_secret_arn}:SMTP_PORT::" }
+        { name = "SMTP_HOST", valueFrom = "${var.api_runtime_secret_arn}:SMTP_HOST::" }
       ]
       dependsOn = [{
         containerName = "clamav"
@@ -375,7 +378,7 @@ resource "aws_ecs_task_definition" "api" {
     },
     {
       name      = "clamav"
-      image     = "${aws_ecr_repository.this["clamav"].repository_url}:staging"
+      image     = local.image_references.clamav
       essential = true
       cpu       = 512
       memory    = 1280

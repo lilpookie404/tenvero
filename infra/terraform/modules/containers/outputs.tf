@@ -27,6 +27,8 @@ output "staging_contract" {
   description = "HTTPS and single-task sizing contract for staging services."
   value = {
     application_origin = local.application_origin
+    image_references   = local.image_references
+    smtp_port          = var.smtp_port
     redirect_protocol  = aws_lb_listener.http.default_action[0].redirect[0].protocol
     redirect_port      = aws_lb_listener.http.default_action[0].redirect[0].port
     web_desired_count  = aws_ecs_service.web.desired_count

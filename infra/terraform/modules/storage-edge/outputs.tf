@@ -21,6 +21,7 @@ output "cloudfront_url" {
 output "alb_logs_bucket_name" {
   description = "ALB access-log bucket name."
   value       = aws_s3_bucket.alb_logs.id
+  depends_on  = [aws_s3_bucket_policy.alb_logs]
 }
 
 output "security" {

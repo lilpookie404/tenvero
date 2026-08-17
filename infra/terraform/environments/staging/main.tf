@@ -13,6 +13,8 @@ module "network" {
   name               = local.name
   vpc_cidr           = var.vpc_cidr
   availability_zones = var.availability_zones
+  smtp_egress_cidr   = var.smtp_egress_cidr
+  smtp_port          = var.smtp_port
   tags               = local.tags
 }
 
@@ -69,6 +71,8 @@ module "containers" {
   }
   alb_certificate_arn     = var.alb_certificate_arn
   app_hostname            = var.app_hostname
+  image_digests           = var.image_digests
+  smtp_port               = var.smtp_port
   alb_logs_bucket_name    = module.storage_edge.alb_logs_bucket_name
   web_log_group_name      = module.observability.ecs_web_log_group_name
   api_log_group_name      = module.observability.ecs_api_log_group_name

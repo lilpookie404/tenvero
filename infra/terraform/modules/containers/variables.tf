@@ -37,6 +37,20 @@ variable "app_hostname" {
   type        = string
 }
 
+variable "image_digests" {
+  description = "Immutable sha256 image digests for the web, API, and ClamAV repositories."
+  type = object({
+    api    = string
+    clamav = string
+    web    = string
+  })
+
+  validation {
+    condition     = alltrue([for digest in values(var.image_digests) : can(regex("^sha256:[0-9a-f]{64}$", digest))])
+    error_message = "Every image digest must be a lowercase sha256 digest."
+  }
+}
+
 variable "alb_logs_bucket_name" {
   description = "S3 bucket for ALB access logs."
   type        = string
@@ -70,6 +84,16 @@ variable "api_runtime_secret_arn" {
 variable "api_runtime_kms_key_arn" {
   description = "KMS key ARN used by the API runtime secret."
   type        = string
+}
+
+variable "smtp_port" {
+  description = "Approved SMTP TLS port injected into the API task."
+  type        = number
+
+  validation {
+    condition     = contains([465, 587], var.smtp_port)
+    error_message = "SMTP must use implicit TLS port 465 or STARTTLS port 587."
+  }
 }
 
 variable "cache_endpoint" {

@@ -22,7 +22,9 @@ Before any future cloud-changing review, record all of the following outside thi
 4. An approved staging hostname and an ACM certificate in `ap-south-1`.
 5. A reviewed image publication process for the web, API, and ClamAV ECR repositories.
 6. A security review of the GitHub role permissions before adding any service-management access.
-7. An out-of-band API runtime secret version containing `DATABASE_URL`, TLS-enabled `REDIS_URL`, and SMTP settings. Terraform intentionally models only the encrypted secret container so no value enters configuration or state; S3 uses the ECS task role credential chain.
+7. An out-of-band API runtime secret version containing `DATABASE_URL`, TLS-enabled `REDIS_URL`, and `SMTP_HOST`. Terraform intentionally models only the encrypted secret container so no value enters configuration or state; S3 uses the ECS task role credential chain and the approved SMTP port is injected directly from Terraform.
+8. Immutable `sha256` digests for the published web, API, and ClamAV images. Mutable environment tags are not accepted.
+9. The approved SMTP provider IPv4 CIDR and TLS port (`465` or `587`) for constrained API-task egress.
 
 No credential, account identifier, certificate, domain, or real bucket name is committed here.
 

@@ -18,11 +18,45 @@ override_resource {
   }
 }
 
+override_resource {
+  target          = module.containers.aws_ecr_repository.this["api"]
+  override_during = plan
+
+  values = {
+    repository_url = "123456789012.dkr.ecr.ap-south-1.amazonaws.com/tenvero-staging-api"
+  }
+}
+
+override_resource {
+  target          = module.containers.aws_ecr_repository.this["clamav"]
+  override_during = plan
+
+  values = {
+    repository_url = "123456789012.dkr.ecr.ap-south-1.amazonaws.com/tenvero-staging-clamav"
+  }
+}
+
+override_resource {
+  target          = module.containers.aws_ecr_repository.this["web"]
+  override_during = plan
+
+  values = {
+    repository_url = "123456789012.dkr.ecr.ap-south-1.amazonaws.com/tenvero-staging-web"
+  }
+}
+
 variables {
   alb_certificate_arn = "arn:aws:acm:ap-south-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
   app_hostname        = "staging.tenvero.example"
   budget_alert_email  = "platform@example.com"
   budget_limit_usd    = 50
+  image_digests = {
+    api    = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    clamav = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    web    = "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  }
+  smtp_egress_cidr = "203.0.113.10/32"
+  smtp_port        = 587
 }
 
 run "staging_is_secure_by_default" {
@@ -72,6 +106,15 @@ run "staging_is_secure_by_default" {
     condition     = module.containers.staging_contract.application_origin == "https://staging.tenvero.example"
     error_message = "Application origins must use the hostname covered by the ALB certificate."
   }
+
+  assert {
+    condition = module.containers.staging_contract.image_references == {
+      api    = "${output.ecr_repositories.api}@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      clamav = "${output.ecr_repositories.clamav}@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      web    = "${output.ecr_repositories.web}@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+    error_message = "ECS task definitions must use immutable ECR image digests."
+  }
 }
 
 run "network_access_is_least_privilege" {
@@ -95,6 +138,10 @@ run "network_access_is_least_privilege" {
   assert {
     condition     = module.network.ingress_contract.redis_source == module.network.security_group_ids.api
     error_message = "Redis must accept inbound traffic only from the API ECS security group."
+  }
+  assert {
+    condition     = module.network.smtp_egress_contract.cidr_ipv4 == "203.0.113.10/32" && module.network.smtp_egress_contract.port == 587 && module.network.smtp_egress_contract.protocol == "tcp" && module.containers.staging_contract.smtp_port == 587
+    error_message = "API SMTP egress must be constrained to the approved CIDR and port."
   }
 }
 
