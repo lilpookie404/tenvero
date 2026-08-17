@@ -38,7 +38,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 
 FROM build AS migration
 USER node
-CMD ["sh", "-ec", "pnpm db:migrate && pnpm db:seed"]
+CMD ["sh", "-ec", "pnpm db:migrate && pnpm --filter @tenvero/database db:seed:runtime"]
 
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 ENV NODE_ENV=production
