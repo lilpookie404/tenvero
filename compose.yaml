@@ -229,7 +229,6 @@ services:
 
 networks:
   tenvero-local:
-    name: tenvero-local
 
 volumes:
   postgres-data:
