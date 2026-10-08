@@ -29,7 +29,7 @@ If Node is installed another way, confirm `node --version` prints `v24.18.0` bef
 pnpm local:staging:up
 ```
 
-Docker builds the production web/API images, starts PostgreSQL, Redis, MinIO, Mailpit, and ClamAV, applies migrations, runs the idempotent seed, and waits for healthchecks. Open the status shell at [http://localhost:3000](http://localhost:3000), then verify it from the command line:
+Docker builds the production web/API images, starts PostgreSQL, Redis, LocalStack S3, Mailpit, and ClamAV, applies migrations, runs the idempotent seed, and waits for healthchecks. Open the status shell at [http://localhost:3000](http://localhost:3000), then verify it from the command line:
 
 ```bash
 pnpm local:staging:check
@@ -53,7 +53,7 @@ Local defaults work without a `.env` file. Copy `.env.example` to `.env` when yo
 - `packages/config` and `packages/ui` — validated environment configuration and shared presentation components.
 - `infra/terraform` — unapplied, mocked-only AWS staging model.
 
-The repository uses ESM and strict TypeScript throughout. Pinned foundation versions include Node `24.18.0`, pnpm `11.21.0`, Turbo `2.10.10`, Next.js `16.3.1`, React `19.2.8`, TypeScript `5.9.3`, NestJS `11.2.1`, Prisma `7.9.1`, Zod `4.4.3`, and Terraform `1.15.8`.
+The repository uses ESM and strict TypeScript throughout. Pinned foundation versions include Node `24.18.0`, pnpm `11.21.0`, Turbo `2.10.10`, Next.js `16.3.8`, React `19.2.8`, TypeScript `5.9.3`, NestJS `11.2.1`, Prisma `7.10.0`, Zod `4.4.3`, and Terraform `1.15.8`.
 
 ## Common workflows
 

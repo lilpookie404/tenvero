@@ -102,8 +102,8 @@ export async function checkLocalServices(env = process.env) {
       timeoutMs,
     }),
     checkHttpEndpoint(
-      'minio',
-      `http://${env.MINIO_HOST ?? '127.0.0.1'}:${env.MINIO_API_PORT ?? '9000'}/minio/health/live`,
+      'storage',
+      `http://${env.S3_HOST ?? '127.0.0.1'}:${env.S3_PORT ?? '4566'}/_localstack/health`,
       timeoutMs,
     ),
     checkHttpEndpoint(

@@ -11,7 +11,7 @@ Browser
 Next.js web (3000) ---- server-side typed HTTP ----> NestJS API (4000)
                                                     |  |  |  |  |
                                                     v  v  v  v  v
-                                             PostgreSQL Redis MinIO Mailpit ClamAV
+                                        PostgreSQL Redis LocalStack S3 Mailpit ClamAV
 ```
 
 The web uses the Next.js App Router, Server Components by default, the Node.js runtime, and standalone production output. Browser requests to `/api/v1/*` are rewritten to the API; server-side calls use `API_INTERNAL_URL`. The API owns HTTP behavior and probes every required dependency through `/api/v1/health/ready`.

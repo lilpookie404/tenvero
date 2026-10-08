@@ -36,7 +36,7 @@ Compose defaults are safe for a single local checkout, so the staging stack need
 cp .env.example .env
 ```
 
-Keep `.env` local. The example values are development-only credentials. Common overrides are `WEB_PORT`, `API_PORT`, `POSTGRES_PORT`, `REDIS_PORT`, `MINIO_API_PORT`, `MINIO_CONSOLE_PORT`, `SMTP_PORT`, `MAILPIT_HTTP_PORT`, and `CLAMAV_PORT`.
+Keep `.env` local. The example values are development-only credentials. Common overrides are `WEB_PORT`, `API_PORT`, `POSTGRES_PORT`, `REDIS_PORT`, `S3_PORT`, `SMTP_PORT`, `MAILPIT_HTTP_PORT`, and `CLAMAV_PORT`.
 
 ## Complete local staging
 
@@ -48,8 +48,8 @@ pnpm local:staging:up
 
 This is equivalent to `docker compose --profile staging up --build -d --wait --wait-timeout 300`. It:
 
-1. starts PostgreSQL, Redis, MinIO, Mailpit, and ClamAV;
-2. creates the private local MinIO bucket;
+1. starts PostgreSQL, Redis, LocalStack S3, Mailpit, and ClamAV;
+2. creates the private local S3 bucket;
 3. builds the production migration, API, and standalone web images;
 4. applies Prisma migrations and runs the idempotent seed;
 5. waits for the API and web healthchecks.
@@ -63,16 +63,16 @@ docker compose --profile staging ps
 
 Open the status shell at [http://localhost:3000](http://localhost:3000). Healthy endpoints are:
 
-| Endpoint                                    | Purpose                                                 |
-| ------------------------------------------- | ------------------------------------------------------- |
-| `http://localhost:3000/api/health`          | web process health                                      |
-| `http://localhost:4000/api/v1/health/live`  | API process liveness                                    |
-| `http://localhost:4000/api/v1/health/ready` | PostgreSQL, Redis, MinIO, Mailpit, and ClamAV readiness |
-| `http://localhost:4000/api/v1/meta`         | API version/runtime metadata                            |
-| `http://localhost:4000/api/openapi.json`    | OpenAPI JSON                                            |
-| `http://localhost:4000/api/docs`            | interactive API documentation                           |
-| `http://localhost:9001`                     | MinIO console                                           |
-| `http://localhost:8025`                     | Mailpit inbox                                           |
+| Endpoint                                    | Purpose                                                      |
+| ------------------------------------------- | ------------------------------------------------------------ |
+| `http://localhost:3000/api/health`          | web process health                                           |
+| `http://localhost:4000/api/v1/health/live`  | API process liveness                                         |
+| `http://localhost:4000/api/v1/health/ready` | PostgreSQL, Redis, S3 storage, Mailpit, and ClamAV readiness |
+| `http://localhost:4000/api/v1/meta`         | API version/runtime metadata                                 |
+| `http://localhost:4000/api/openapi.json`    | OpenAPI JSON                                                 |
+| `http://localhost:4000/api/docs`            | interactive API documentation                                |
+| `http://localhost:4566/_localstack/health`  | LocalStack S3 health                                         |
+| `http://localhost:8025`                     | Mailpit inbox                                                |
 
 Stop containers while preserving project volumes:
 
@@ -163,7 +163,7 @@ For disposable local data only, `pnpm local:reset` removes this Compose project'
 To avoid another checkout's containers and volumes, give Compose a unique explicit project name and unique host ports. Always repeat the same `-p` value during cleanup:
 
 ```bash
-WEB_PORT=3100 API_PORT=4100 POSTGRES_PORT=55432 REDIS_PORT=56379 MINIO_API_PORT=59000 MINIO_CONSOLE_PORT=59001 SMTP_PORT=51025 MAILPIT_HTTP_PORT=58025 CLAMAV_PORT=53310 \
+WEB_PORT=3100 API_PORT=4100 POSTGRES_PORT=55432 REDIS_PORT=56379 S3_PORT=59000 SMTP_PORT=51025 MAILPIT_HTTP_PORT=58025 CLAMAV_PORT=53310 \
   docker compose -p tenvero-verify-unique --profile staging up --build -d --wait --wait-timeout 300
 docker compose -p tenvero-verify-unique --profile staging ps
 STAGING_WEB_ORIGIN=http://127.0.0.1:3100 STAGING_API_ORIGIN=http://127.0.0.1:4100 pnpm local:staging:check

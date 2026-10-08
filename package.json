@@ -23,7 +23,7 @@
     "db:generate": "pnpm --filter @tenvero/database db:generate",
     "db:migrate": "pnpm --filter @tenvero/database db:migrate",
     "db:seed": "pnpm --filter @tenvero/database db:seed",
-    "local:up": "docker compose up -d postgres redis minio minio-init mailpit clamav",
+    "local:up": "docker compose up -d postgres redis storage storage-init mailpit clamav",
     "local:down": "docker compose down",
     "local:reset": "docker compose down --volumes --remove-orphans",
     "local:check": "node scripts/check-local-services.mjs",
