@@ -44,7 +44,10 @@ FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 ENV NODE_ENV=production
 ENV PORT=4000
 WORKDIR /app
-RUN rm -rf /usr/local/lib/node_modules/npm \
+RUN apt-get update \
+  && apt-get upgrade --no-install-recommends --yes \
+  && rm -rf /var/lib/apt/lists/* \
+  && rm -rf /usr/local/lib/node_modules/npm \
   && rm -f /usr/local/bin/npm /usr/local/bin/npx
 COPY --from=build --chown=node:node /runtime/package.json ./package.json
 COPY --from=build --chown=node:node /runtime/dist ./dist

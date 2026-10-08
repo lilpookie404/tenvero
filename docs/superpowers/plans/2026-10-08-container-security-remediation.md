@@ -30,11 +30,13 @@
 ### Task 1: Refresh published Debian runtime packages and prove the gate
 
 **Files:**
+
 - Modify: `apps/api/Dockerfile:43-56`
 - Modify: `apps/web/Dockerfile:35-49`
 - Verify: `.github/workflows/containers.yml`
 
 **Interfaces:**
+
 - Consumes: `node:${NODE_VERSION}-bookworm-slim` as the runtime base in each Dockerfile.
 - Produces: `tenvero-api:ci` and `tenvero-web:ci` images with current Bookworm security packages, retaining their existing runtime interfaces.
 
