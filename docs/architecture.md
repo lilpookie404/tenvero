@@ -44,7 +44,7 @@ Applications may depend on packages; packages do not depend on applications. Sha
 
 ## Data foundation
 
-The only product-adjacent table is `audit_events`, included to establish conventions. Its migration creates indexed immutable events and database triggers that reject updates/deletes. The seed inserts one `system.seeded` event behind a unique deduplication key, making repeated seed runs safe.
+The only product-adjacent table is `audit_events`, included to establish conventions. Its migration creates indexed immutable events and database triggers that reject updates, deletes, and truncation. The seed inserts one `system.seeded` event behind a unique deduplication key, making repeated seed runs safe.
 
 Authentication, properties, tenancies, payments, and user-facing workflows remain out of scope. Their identifiers in the audit schema are correlation fields, not implemented domain models.
 

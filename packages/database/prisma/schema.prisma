@@ -36,7 +36,7 @@ model AuditEvent {
   resourceType     String          @map("resource_type") @db.VarChar(120)
   resourceId       String          @map("resource_id") @db.VarChar(255)
   audience         AuditAudience
-  requestId        String          @map("request_id") @db.Uuid
+  requestId        String          @map("request_id") @db.VarChar(128)
   tenancyId        String?         @map("tenancy_id") @db.Uuid
   propertyId       String?         @map("property_id") @db.Uuid
   metadata         Json            @default("{}")
