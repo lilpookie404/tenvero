@@ -1,0 +1,4 @@
+[[IgnoredVulns]]
+id = "GHSA-vfj7-8cjw-p6xm"
+ignoreUntil = 2026-12-31
+reason = "No fixed braces release exists. It is reachable only through eslint-config-next's development-time file globbing chain; reassess before the exception expires."

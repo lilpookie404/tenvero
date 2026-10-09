@@ -1,0 +1,52 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated"
+  moduleFormat           = "esm"
+  runtime                = "nodejs"
+  generatedFileExtension = "ts"
+  importFileExtension    = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AuditActorType {
+  SYSTEM
+  USER
+  ADMIN
+  JOB
+
+  @@map("audit_actor_type")
+}
+
+enum AuditAudience {
+  INTERNAL
+  RESOURCE_PARTICIPANTS
+  ACTOR_ONLY
+
+  @@map("audit_audience")
+}
+
+model AuditEvent {
+  id               String          @id @default(uuid()) @db.Uuid
+  eventType        String          @map("event_type") @db.VarChar(120)
+  actorType        AuditActorType  @map("actor_type")
+  actorId          String?         @map("actor_id") @db.Uuid
+  resourceType     String          @map("resource_type") @db.VarChar(120)
+  resourceId       String          @map("resource_id") @db.VarChar(255)
+  audience         AuditAudience
+  requestId        String          @map("request_id") @db.VarChar(128)
+  tenancyId        String?         @map("tenancy_id") @db.Uuid
+  propertyId       String?         @map("property_id") @db.Uuid
+  metadata         Json            @default("{}")
+  occurredAt       DateTime        @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  deduplicationKey String?         @unique(map: "audit_events_deduplication_key_key") @map("deduplication_key") @db.VarChar(255)
+
+  @@index([eventType, occurredAt(sort: Desc)], map: "audit_events_event_type_occurred_at_idx")
+  @@index([resourceType, resourceId, occurredAt(sort: Desc)], map: "audit_events_resource_occurred_at_idx")
+  @@index([tenancyId, occurredAt(sort: Desc)], map: "audit_events_tenancy_occurred_at_idx")
+  @@index([propertyId, occurredAt(sort: Desc)], map: "audit_events_property_occurred_at_idx")
+  @@map("audit_events")
+}

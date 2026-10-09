@@ -1,0 +1,5 @@
+{
+  "extends": "@tenvero/typescript-config/library.json",
+  "compilerOptions": { "outDir": "dist", "rootDir": "." },
+  "include": ["src/**/*.ts", "prisma/**/*.ts", "prisma.config.ts"]
+}

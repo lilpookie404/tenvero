@@ -1,0 +1,50 @@
+{
+  "name": "@tenvero/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "nest build",
+    "predev": "node ../../scripts/ensure-api-dev-dependencies.mjs",
+    "dev": "nest start --watch",
+    "lint": "eslint .",
+    "openapi:spec": "tsx src/openapi/generate-openapi.ts",
+    "start": "node dist/main.js",
+    "test": "vitest run src --passWithNoTests --exclude '**/*.integration.test.ts'",
+    "test:integration": "vitest run src/app.integration.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "catalog:",
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/platform-express": "catalog:",
+    "@nestjs/swagger": "catalog:",
+    "@tenvero/config": "workspace:*",
+    "@tenvero/contracts": "workspace:*",
+    "@tenvero/database": "workspace:*",
+    "ioredis": "catalog:",
+    "nodemailer": "catalog:",
+    "pino": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "catalog:",
+    "@nestjs/testing": "catalog:",
+    "@tenvero/eslint-config": "workspace:*",
+    "@tenvero/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/express": "catalog:",
+    "@types/nodemailer": "catalog:",
+    "@types/supertest": "catalog:",
+    "eslint": "catalog:",
+    "supertest": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

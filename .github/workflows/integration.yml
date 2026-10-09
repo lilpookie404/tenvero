@@ -1,0 +1,90 @@
+name: Integration
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: Services, migrations, seed, and integration tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NODE_ENV: test
+      APP_VERSION: 0.0.0-ci
+      PORT: 4000
+      WEB_ORIGIN: http://localhost:3000
+      APP_ORIGIN: http://localhost:3000
+      API_INTERNAL_URL: http://localhost:4000
+      NEXT_PUBLIC_APP_ENV: test
+      LOG_LEVEL: silent
+      DATABASE_URL: postgresql://tenvero:tenvero-local-password@localhost:5432/tenvero
+      REDIS_URL: redis://localhost:6379
+      S3_ENDPOINT: http://localhost:9000
+      S3_REGION: ap-south-1
+      S3_BUCKET: tenvero-local-private
+      S3_ACCESS_KEY: tenvero-local
+      S3_SECRET_KEY: tenvero-local-secret
+      SMTP_HOST: localhost
+      SMTP_PORT: 1025
+      CLAMAV_HOST: localhost
+      CLAMAV_PORT: 3310
+      LOCAL_CHECK_TIMEOUT_MS: 10000
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.18.0
+
+      - name: Activate pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.21.0 --activate
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Start local dependencies
+        run: >-
+          docker compose up -d --wait --wait-timeout 300
+          postgres redis storage mailpit clamav
+
+      - name: Initialize S3-compatible storage
+        run: docker compose run --rm storage-init
+
+      - name: Verify local dependencies
+        run: pnpm local:check
+
+      - name: Apply migrations to the fresh database
+        run: |
+          pnpm db:migrate
+          pnpm --filter @tenvero/database exec prisma migrate status
+
+      - name: Verify the seed is idempotent
+        run: |
+          pnpm db:seed
+          pnpm db:seed
+          seed_count=$(docker compose exec -T postgres psql -U tenvero -d tenvero -Atc "select count(*) from audit_events where event_type = 'system.seeded';")
+          test "$seed_count" = "1"
+
+      - name: Run integration tests
+        run: pnpm test:integration
+
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop local dependencies
+        if: always()
+        run: docker compose down --volumes --remove-orphans
