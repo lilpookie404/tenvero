@@ -28,6 +28,106 @@ enum AuditAudience {
   @@map("audit_audience")
 }
 
+enum TenancyStatus {
+  ACTIVE
+
+  @@map("tenancy_status")
+}
+
+model Account {
+  id              String          @id @default(uuid()) @db.Uuid
+  email           String          @unique @db.VarChar(320)
+  displayName     String?         @map("display_name") @db.VarChar(80)
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  sessions        Session[]
+  ownedProperties Property[]      @relation("property_owner")
+  memberships     TenancyMember[]
+
+  @@map("accounts")
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  accountId String    @map("account_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, expiresAt])
+  @@map("sessions")
+}
+
+model MagicLink {
+  id        String    @id @default(uuid()) @db.Uuid
+  email     String    @db.VarChar(320)
+  tokenHash String    @unique @map("token_hash") @db.VarChar(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([email, expiresAt])
+  @@map("magic_links")
+}
+
+model Property {
+  id        String    @id @default(uuid()) @db.Uuid
+  ownerId   String    @map("owner_id") @db.Uuid
+  address   String    @db.VarChar(500)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  owner     Account   @relation("property_owner", fields: [ownerId], references: [id], onDelete: Restrict)
+  tenancies Tenancy[]
+
+  @@index([ownerId])
+  @@map("properties")
+}
+
+model Tenancy {
+  id          String              @id @default(uuid()) @db.Uuid
+  propertyId  String              @map("property_id") @db.Uuid
+  status      TenancyStatus
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  property    Property            @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  members     TenancyMember[]
+  invitations TenancyInvitation[]
+
+  @@index([propertyId])
+  @@map("tenancies")
+}
+
+model TenancyMember {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenancyId String   @map("tenancy_id") @db.Uuid
+  accountId String   @map("account_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  tenancy   Tenancy  @relation(fields: [tenancyId], references: [id], onDelete: Cascade)
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([tenancyId, accountId])
+  @@map("tenancy_members")
+}
+
+model TenancyInvitation {
+  id             String    @id @default(uuid()) @db.Uuid
+  tenancyId      String    @map("tenancy_id") @db.Uuid
+  recipientEmail String    @map("recipient_email") @db.VarChar(320)
+  expiresAt      DateTime  @map("expires_at") @db.Timestamptz(6)
+  acceptedAt     DateTime? @map("accepted_at") @db.Timestamptz(6)
+  revokedAt      DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  tenancy        Tenancy   @relation(fields: [tenancyId], references: [id], onDelete: Cascade)
+
+  @@index([tenancyId, recipientEmail])
+  @@map("tenancy_invitations")
+}
+
 model AuditEvent {
   id               String          @id @default(uuid()) @db.Uuid
   eventType        String          @map("event_type") @db.VarChar(120)

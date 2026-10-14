@@ -154,6 +154,8 @@ services:
       APP_VERSION: ${APP_VERSION:-0.0.0-local}
       PORT: 4000
       WEB_ORIGIN: http://localhost:${WEB_PORT:-3000}
+      MAIL_FROM: ${MAIL_FROM:-noreply@tenvero.local}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-0}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       DATABASE_URL: postgresql://${POSTGRES_USER:-tenvero}:${POSTGRES_PASSWORD:-tenvero-local-password}@postgres:5432/${POSTGRES_DB:-tenvero}
       REDIS_URL: redis://redis:6379

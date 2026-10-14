@@ -11,6 +11,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { AppModule } from './app.module.js'
 import { configureApplication } from './bootstrap.js'
 import { ReadinessService } from './health/readiness.service.js'
+import { PlatformLogger } from './logging/platform-logger.js'
 
 @Controller('test')
 class FailureController {
@@ -39,6 +40,7 @@ describe('platform API', () => {
   let app: INestApplication
   let server: Server
   const readiness = { check: vi.fn() }
+  const requestLog = { info: vi.fn(), error: vi.fn() }
 
   beforeAll(async () => {
     Object.assign(process.env, {
@@ -57,6 +59,7 @@ describe('platform API', () => {
       CLAMAV_HOST: '127.0.0.1',
       CLAMAV_PORT: '3310',
       WEB_ORIGIN: 'http://localhost:3000',
+      MAIL_FROM: 'noreply@tenvero.local',
       LOG_LEVEL: 'fatal',
     })
 
@@ -66,6 +69,8 @@ describe('platform API', () => {
     })
       .overrideProvider(ReadinessService)
       .useValue(readiness)
+      .overrideProvider(PlatformLogger)
+      .useValue({ logger: requestLog })
       .compile()
 
     app = module.createNestApplication()
@@ -77,6 +82,8 @@ describe('platform API', () => {
 
   beforeEach(() => {
     readiness.check.mockReset().mockResolvedValue(ready)
+    requestLog.info.mockReset()
+    requestLog.error.mockReset()
   })
 
   afterAll(async () => {
@@ -122,6 +129,20 @@ describe('platform API', () => {
       requestId: 'missing-route-1',
     })
     expect(problem.timestamp).toMatch(/^\d{4}-\d{2}-\d{2}T/u)
+  })
+
+  it('excludes query values from error responses and request logs', async () => {
+    const response = await request(server)
+      .get('/api/v1/missing?magicLinkToken=should-not-leak')
+      .expect(404)
+    const problem = ProblemDetailsSchema.parse(responseJson(response))
+
+    expect(problem.instance).toBe('/api/v1/missing')
+    expect(requestLog.info).toHaveBeenCalledWith(
+      expect.objectContaining({ route: '/api/v1/missing' }),
+      'request completed',
+    )
+    expect(JSON.stringify(requestLog.info.mock.calls)).not.toContain('should-not-leak')
   })
 
   it('returns safe structured 500 errors', async () => {

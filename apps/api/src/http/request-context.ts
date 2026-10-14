@@ -19,7 +19,7 @@ export function createRequestContextMiddleware(platformLogger: PlatformLogger) {
         {
           requestId,
           method: request.method,
-          route: request.originalUrl,
+          route: request.path,
           status: response.statusCode,
           durationMs: Math.max(0, Math.round(performance.now() - startedAt)),
         },

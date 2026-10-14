@@ -4,7 +4,7 @@ const WebEnvironmentSchema = z
   .object({
     API_INTERNAL_URL: z.url(),
     APP_ORIGIN: z.url(),
-    NEXT_PUBLIC_APP_ENV: z.enum(['local', 'staging', 'production']).default('local'),
+    NEXT_PUBLIC_APP_ENV: z.enum(['local', 'test', 'staging', 'production']).default('local'),
   })
   .readonly()
 

@@ -18,6 +18,8 @@ const ApiEnvironmentSchema = z
     CLAMAV_HOST: z.string().min(1),
     CLAMAV_PORT: z.coerce.number().int().min(1).max(65_535),
     WEB_ORIGIN: z.url(),
+    MAIL_FROM: z.email(),
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(3).default(0),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   })
   .superRefine((environment, context) => {

@@ -22,6 +22,7 @@ jobs:
       APP_VERSION: 0.0.0-ci
       PORT: 4000
       WEB_ORIGIN: http://localhost:3000
+      MAIL_FROM: noreply@tenvero.local
       APP_ORIGIN: http://localhost:3000
       API_INTERNAL_URL: http://localhost:4000
       NEXT_PUBLIC_APP_ENV: test

@@ -19,6 +19,7 @@ const localEnvironment = {
   CLAMAV_HOST: '127.0.0.1',
   CLAMAV_PORT: '3310',
   WEB_ORIGIN: 'http://localhost:3000',
+  MAIL_FROM: 'noreply@tenvero.local',
   LOG_LEVEL: 'fatal',
 } as const
 

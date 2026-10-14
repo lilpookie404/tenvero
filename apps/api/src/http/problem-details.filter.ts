@@ -60,7 +60,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
       title: typeof body.title === 'string' ? body.title : titleForStatus(status),
       status,
       code: typeof body.code === 'string' ? body.code : codeForStatus(status),
-      instance: request.originalUrl,
+      instance: request.path,
       requestId,
       timestamp: new Date().toISOString(),
     }
