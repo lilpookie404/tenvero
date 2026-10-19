@@ -5,9 +5,7 @@
   "type": "module",
   "exports": {
     "./base": "./base.mjs",
-    "./nest": "./nest.mjs",
-    "./next": "./next.mjs",
-    "./react": "./react.mjs"
+    "./next": "./next.mjs"
   },
   "dependencies": {
     "@eslint/js": "catalog:",

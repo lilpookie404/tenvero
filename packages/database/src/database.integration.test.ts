@@ -221,7 +221,9 @@ describe('database foundation', () => {
 
   it('allows only one transaction to consume an invitation and create membership', async () => {
     const owner = await database.account.create({ data: { email: 'concurrent-owner@example.com' } })
-    const tenant = await database.account.create({ data: { email: 'concurrent-tenant@example.com' } })
+    const tenant = await database.account.create({
+      data: { email: 'concurrent-tenant@example.com' },
+    })
     const property = await database.property.create({
       data: { ownerId: owner.id, address: '42 Concurrency Lane' },
     })

@@ -20,7 +20,11 @@
       "outputs": []
     },
     "typecheck": {
-      "dependsOn": ["^build", "^typecheck"],
+      "dependsOn": ["^typecheck"],
+      "outputs": []
+    },
+    "@tenvero/database#typecheck": {
+      "dependsOn": ["build", "^typecheck"],
       "outputs": []
     },
     "test": {
@@ -31,10 +35,6 @@
       "dependsOn": ["^build"],
       "cache": false,
       "outputs": ["coverage/**"]
-    },
-    "openapi:spec": {
-      "dependsOn": ["^build"],
-      "outputs": ["../../packages/api-client/openapi/openapi.json"]
     }
   }
 }
