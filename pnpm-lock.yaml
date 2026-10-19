@@ -278,15 +278,9 @@ importers:
 
   apps/web:
     dependencies:
-      '@tenvero/api-client':
+      '@tenvero/database':
         specifier: workspace:*
-        version: link:../../packages/api-client
-      '@tenvero/config':
-        specifier: workspace:*
-        version: link:../../packages/config
-      '@tenvero/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
+        version: link:../../packages/database
       next:
         specifier: 'catalog:'
         version: 16.3.8(@babel/core@7.29.7(supports-color@10.2.2))(@types/node@26.2.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -296,6 +290,9 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.2.8(react@19.2.8)
+      zod:
+        specifier: 'catalog:'
+        version: 4.4.3
     devDependencies:
       '@tailwindcss/postcss':
         specifier: 'catalog:'

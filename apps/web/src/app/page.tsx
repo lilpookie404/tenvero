@@ -1,25 +1,14 @@
-import { parseWebEnv } from '@tenvero/config/web'
-import { StatusShell } from '../components/status-shell'
-import { loadFoundationStatus } from '../lib/foundation-status'
-
-export const dynamic = 'force-dynamic'
-export const runtime = 'nodejs'
-
-function webEnvironment() {
-  const developmentDefaults =
-    process.env.NODE_ENV === 'production'
-      ? {}
-      : {
-          API_INTERNAL_URL: 'http://localhost:4000',
-          APP_ORIGIN: 'http://localhost:3000',
-          NEXT_PUBLIC_APP_ENV: 'local',
-        }
-
-  return parseWebEnv({ ...developmentDefaults, ...process.env })
-}
-
-export default async function HomePage() {
-  const environment = webEnvironment()
-  const status = await loadFoundationStatus({ baseUrl: environment.API_INTERNAL_URL })
-  return <StatusShell status={status} />
+export default function HomePage() {
+  return (
+    <main className="mx-auto flex min-h-screen max-w-4xl flex-col justify-center px-6 py-16">
+      <p className="font-mono text-xs tracking-[0.16em] text-[var(--juniper)] uppercase">Tenvero</p>
+      <h1 className="mt-5 max-w-3xl text-5xl leading-none font-medium tracking-[-0.06em] sm:text-7xl">
+        One tenancy. One private workspace.
+      </h1>
+      <p className="mt-8 max-w-xl text-lg leading-8 text-[var(--muted-ink)]">
+        A shared record for owners and tenants, built with privacy and clear consent from the
+        beginning.
+      </p>
+    </main>
+  )
 }

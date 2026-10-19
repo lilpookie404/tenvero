@@ -13,12 +13,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@tenvero/api-client": "workspace:*",
-    "@tenvero/config": "workspace:*",
-    "@tenvero/ui": "workspace:*",
+    "@tenvero/database": "workspace:*",
     "next": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "catalog:",

@@ -1,14 +1,21 @@
 'use client'
 
-import { ErrorState } from '@tenvero/ui'
-
 export default function Error() {
   return (
-    <main className="foundation-shell error-shell">
-      <ErrorState actionHref="/" actionLabel="Check again" title="The foundation check stopped">
-        Tenvero could not finish reading the local platform state. Confirm the API and dependency
-        containers are running, then check again.
-      </ErrorState>
+    <main className="mx-auto flex min-h-screen max-w-4xl flex-col justify-center px-6 py-16">
+      <p className="font-mono text-xs tracking-[0.16em] text-[var(--juniper)] uppercase">Tenvero</p>
+      <h1 className="mt-5 text-4xl font-semibold tracking-tight text-[var(--ink)] sm:text-5xl">
+        Something went wrong.
+      </h1>
+      <p className="mt-5 max-w-xl text-lg leading-8 text-[var(--muted-ink)]">
+        Please try again. If the problem continues, return later while we investigate.
+      </p>
+      <a
+        className="mt-8 w-fit border border-[var(--juniper)] px-4 py-2 text-sm text-[var(--juniper)]"
+        href="/"
+      >
+        Return home
+      </a>
     </main>
   )
 }

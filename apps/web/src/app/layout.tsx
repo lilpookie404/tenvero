@@ -21,7 +21,7 @@ const utilityFont = IBM_Plex_Mono({
 })
 
 export const metadata: Metadata = {
-  title: { default: 'Tenvero Foundation', template: '%s · Tenvero' },
+  title: { default: 'Tenvero', template: '%s · Tenvero' },
   description: 'One tenancy. Two sides. One trusted record.',
   applicationName: 'Tenvero',
 }
