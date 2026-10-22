@@ -127,6 +127,23 @@ describe('database foundation', () => {
     )
   })
 
+  it('uses one rate-limit bucket for each hashed scope and hour', async () => {
+    const hourStart = new Date('2026-10-22T18:00:00.000Z')
+
+    await database.rateLimitBucket.upsert({
+      where: { scopeHash_hourStart: { scopeHash: 'a'.repeat(64), hourStart } },
+      create: { scopeHash: 'a'.repeat(64), hourStart, count: 1 },
+      update: { count: { increment: 1 } },
+    })
+    const bucket = await database.rateLimitBucket.upsert({
+      where: { scopeHash_hourStart: { scopeHash: 'a'.repeat(64), hourStart } },
+      create: { scopeHash: 'a'.repeat(64), hourStart, count: 1 },
+      update: { count: { increment: 1 } },
+    })
+
+    expect(bucket.count).toBe(2)
+  })
+
   it('enforces identity and tenancy uniqueness constraints', async () => {
     const ownerId = randomUUID()
     const tenantId = randomUUID()

@@ -18,8 +18,10 @@ pnpm db:migrate (loaded automatically from .env)      pass
 database integration tests                            pass (7 tests)
 ```
 
-Prisma commands load `.env` when `DATABASE_URL` is not already set, preserving explicit CI and production values. `pnpm check` passed after the migration commit. Do not stage, commit, or push without fresh user approval.
+Prisma commands load `.env` when `DATABASE_URL` is not already set, preserving explicit CI and production values. `pnpm check` passed after the migration commit.
+
+Task 1 of the approved shared-tenancy-workspace plan is committed on PR #8: passwordless magic links, hashed 30-day sessions, HTTP-only cookie routes, Mailpit SMTP delivery, and a PostgreSQL-backed HMAC-keyed rate-limit bucket. Verification on 2026-10-22: `pnpm local:check` passed, `pnpm --filter @tenvero/database test:integration` passed (8 tests), and `pnpm check` passed. Do not stage, commit, push, or update PRs without fresh user approval.
 
 ## Next work
 
-Implement a replacement shared-tenancy-workspace plan for the single-app architecture: passwordless sign-in, server-side authorization, invitations, and role-specific workspace views.
+Task 2: implement authorized tenancy operations from `docs/superpowers/plans/2026-10-22-shared-tenancy-workspace.md`. Task 1 is committed locally.

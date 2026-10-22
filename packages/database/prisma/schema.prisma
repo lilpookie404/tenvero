@@ -74,6 +74,15 @@ model MagicLink {
   @@map("magic_links")
 }
 
+model RateLimitBucket {
+  scopeHash String   @map("scope_hash") @db.VarChar(64)
+  hourStart DateTime @map("hour_start") @db.Timestamptz(6)
+  count     Int      @default(1)
+
+  @@id([scopeHash, hourStart])
+  @@map("rate_limit_buckets")
+}
+
 model Property {
   id        String    @id @default(uuid()) @db.Uuid
   ownerId   String    @map("owner_id") @db.Uuid
