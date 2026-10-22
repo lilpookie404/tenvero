@@ -127,21 +127,17 @@ describe('database foundation', () => {
     )
   })
 
-  it('uses one rate-limit bucket for each hashed scope and hour', async () => {
-    const hourStart = new Date('2026-10-22T18:00:00.000Z')
+  it('records rate-limit attempts by hashed scope and timestamp', async () => {
+    const occurredAt = new Date('2026-10-22T18:00:00.000Z')
 
-    await database.rateLimitBucket.upsert({
-      where: { scopeHash_hourStart: { scopeHash: 'a'.repeat(64), hourStart } },
-      create: { scopeHash: 'a'.repeat(64), hourStart, count: 1 },
-      update: { count: { increment: 1 } },
+    await database.rateLimitAttempt.create({
+      data: { scopeHash: 'a'.repeat(64), occurredAt },
     })
-    const bucket = await database.rateLimitBucket.upsert({
-      where: { scopeHash_hourStart: { scopeHash: 'a'.repeat(64), hourStart } },
-      create: { scopeHash: 'a'.repeat(64), hourStart, count: 1 },
-      update: { count: { increment: 1 } },
+    const attempts = await database.rateLimitAttempt.count({
+      where: { scopeHash: 'a'.repeat(64), occurredAt: { gte: occurredAt } },
     })
 
-    expect(bucket.count).toBe(2)
+    expect(attempts).toBe(1)
   })
 
   it('enforces identity and tenancy uniqueness constraints', async () => {

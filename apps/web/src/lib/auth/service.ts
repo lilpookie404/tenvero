@@ -16,13 +16,10 @@ type MagicLink = {
 type Account = { id: string; email: string }
 
 export type AuthDatabase = {
-  rateLimitBucket: {
-    deleteMany(args: { where: { hourStart: { lt: Date } } }): Promise<unknown>
-    upsert(args: {
-      where: { scopeHash_hourStart: { scopeHash: string; hourStart: Date } }
-      create: { scopeHash: string; hourStart: Date; count: number }
-      update: { count: { increment: number } }
-    }): Promise<{ count: number }>
+  rateLimitAttempt: {
+    deleteMany(args: { where: { occurredAt: { lt: Date } } }): Promise<unknown>
+    count(args: { where: { scopeHash: string; occurredAt: { gte: Date } } }): Promise<number>
+    create(args: { data: { scopeHash: string; occurredAt: Date } }): Promise<unknown>
   }
   magicLink: {
     create(args: { data: { email: string; tokenHash: string; expiresAt: Date } }): Promise<unknown>
@@ -69,30 +66,30 @@ export function createAuthService({
 }) {
   async function isRateLimited(scope: string, value: string) {
     const now = new Date()
-    const hourStart = new Date(
-      Math.floor(now.getTime() / RATE_LIMIT_WINDOW_MS) * RATE_LIMIT_WINDOW_MS,
-    )
+    const windowStart = new Date(now.getTime() - RATE_LIMIT_WINDOW_MS)
     const scopeHash = createHmac('sha256', rateLimitSecret)
       .update(`${scope}:${value}`)
       .digest('hex')
 
-    await database.rateLimitBucket.deleteMany({
-      where: { hourStart: { lt: new Date(now.getTime() - 48 * RATE_LIMIT_WINDOW_MS) } },
+    return database.$transaction(async (transaction) => {
+      await transaction.rateLimitAttempt.deleteMany({
+        where: { occurredAt: { lt: windowStart } },
+      })
+      const attempts = await transaction.rateLimitAttempt.count({
+        where: { scopeHash, occurredAt: { gte: windowStart } },
+      })
+      if (attempts >= RATE_LIMIT_MAX_REQUESTS) return true
+      await transaction.rateLimitAttempt.create({ data: { scopeHash, occurredAt: now } })
+      return false
     })
-    const bucket = await database.rateLimitBucket.upsert({
-      where: { scopeHash_hourStart: { scopeHash, hourStart } },
-      create: { scopeHash, hourStart, count: 1 },
-      update: { count: { increment: 1 } },
-    })
-    return bucket.count > RATE_LIMIT_MAX_REQUESTS
   }
 
   return {
-    async requestMagicLink(email: string, clientIp: string): Promise<void> {
+    async requestMagicLink(email: string, clientIp?: string): Promise<void> {
       const normalizedEmail = email.trim().toLowerCase()
       const [emailLimited, ipLimited] = await Promise.all([
         isRateLimited('email', normalizedEmail),
-        isRateLimited('ip', clientIp),
+        ...(clientIp ? [isRateLimited('ip', clientIp)] : []),
       ])
 
       if (emailLimited || ipLimited) return

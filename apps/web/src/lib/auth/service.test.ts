@@ -5,9 +5,7 @@ import { createAuthService, type AuthDatabase } from './service'
 const rateLimitSecret = 'rate-limit-secret-for-tests-only-123456'
 
 function createDatabase() {
-  const rateLimitUpsert = vi
-    .fn<AuthDatabase['rateLimitBucket']['upsert']>()
-    .mockResolvedValue({ count: 1 })
+  const rateLimitCount = vi.fn<AuthDatabase['rateLimitAttempt']['count']>().mockResolvedValue(0)
   const magicLinkCreate = vi.fn<AuthDatabase['magicLink']['create']>().mockResolvedValue(undefined)
   const magicLinkFindUnique = vi.fn<AuthDatabase['magicLink']['findUnique']>()
   const magicLinkUpdateMany = vi
@@ -17,9 +15,10 @@ function createDatabase() {
   const sessionCreate = vi.fn<AuthDatabase['session']['create']>()
   const sessionFindUnique = vi.fn<AuthDatabase['session']['findUnique']>()
   const database: AuthDatabase = {
-    rateLimitBucket: {
+    rateLimitAttempt: {
       deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
-      upsert: rateLimitUpsert,
+      count: rateLimitCount,
+      create: vi.fn().mockResolvedValue(undefined),
     },
     magicLink: {
       create: magicLinkCreate,
@@ -39,7 +38,7 @@ function createDatabase() {
   }
   return {
     database,
-    rateLimitUpsert,
+    rateLimitCount,
     magicLinkCreate,
     magicLinkFindUnique,
     magicLinkUpdateMany,
@@ -67,9 +66,9 @@ describe('authentication service', () => {
     expect(sent.email).toBe('owner@example.com')
   })
 
-  it('suppresses mail after the fifth request in an hour', async () => {
-    const { database, rateLimitUpsert, magicLinkCreate } = createDatabase()
-    rateLimitUpsert.mockResolvedValueOnce({ count: 6 })
+  it('suppresses mail after five requests in the preceding hour', async () => {
+    const { database, rateLimitCount, magicLinkCreate } = createDatabase()
+    rateLimitCount.mockResolvedValueOnce(5)
     const sendMagicLink = vi
       .fn<(input: { email: string; token: string }) => Promise<void>>()
       .mockResolvedValue(undefined)
@@ -79,6 +78,15 @@ describe('authentication service', () => {
 
     expect(sendMagicLink).not.toHaveBeenCalled()
     expect(magicLinkCreate).not.toHaveBeenCalled()
+  })
+
+  it('does not put requests without a trusted client IP into a shared bucket', async () => {
+    const { database, rateLimitCount } = createDatabase()
+    const service = createAuthService({ database, rateLimitSecret, sendMagicLink: vi.fn() })
+
+    await service.requestMagicLink('owner@example.com')
+
+    expect(rateLimitCount).toHaveBeenCalledOnce()
   })
 
   it('consumes a valid link once and stores only a hashed session token', async () => {
