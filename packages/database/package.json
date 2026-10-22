@@ -21,7 +21,7 @@
     "db:seed:runtime": "tsx prisma/seed.ts",
     "lint": "prisma generate && eslint .",
     "test": "vitest run src --passWithNoTests --exclude '**/*.integration.test.ts'",
-    "test:integration": "vitest run src/database.integration.test.ts",
+    "test:integration": "prisma generate && vitest run src/database.integration.test.ts",
     "typecheck": "prisma generate && tsc --noEmit"
   },
   "dependencies": {

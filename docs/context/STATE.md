@@ -6,7 +6,7 @@ Snapshot date: 2026-10-22 (Asia/Kolkata).
 
 - `29da53e` made `apps/web` self-contained.
 - `1baa59c` removed retired platform workspaces and infrastructure.
-- Current uncommitted work reduces Compose and CI to PostgreSQL and Mailpit, and rewrites operating documentation for the lean architecture.
+- `160d6a0` completed the lean migration: PostgreSQL and Mailpit are the only local services, and current documentation describes the single-app architecture.
 
 Verification observed on 2026-10-22:
 
@@ -18,7 +18,7 @@ pnpm db:migrate (loaded automatically from .env)      pass
 database integration tests                            pass (7 tests)
 ```
 
-Prisma commands load `.env` when `DATABASE_URL` is not already set, preserving explicit CI and production values. Full repository verification remains after documentation changes. Do not stage, commit, or push without fresh user approval.
+Prisma commands load `.env` when `DATABASE_URL` is not already set, preserving explicit CI and production values. `pnpm check` passed after the migration commit. Do not stage, commit, or push without fresh user approval.
 
 ## Next work
 

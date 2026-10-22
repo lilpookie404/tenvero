@@ -9,6 +9,7 @@ nvm use 24.18.0
 corepack pnpm install --frozen-lockfile
 cp .env.example .env
 corepack pnpm local:up
+corepack pnpm local:check
 corepack pnpm db:migrate
 corepack pnpm dev
 ```
