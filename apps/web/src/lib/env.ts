@@ -7,6 +7,7 @@ const AppEnvironmentSchema = z
     MAIL_FROM: z.email(),
     SMTP_HOST: z.string().min(1),
     SMTP_PORT: z.coerce.number().int().min(1).max(65_535),
+    AUTH_RATE_LIMIT_SECRET: z.string().min(32),
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(3).default(0),
   })
   .readonly()

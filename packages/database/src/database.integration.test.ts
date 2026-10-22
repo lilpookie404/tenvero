@@ -127,6 +127,19 @@ describe('database foundation', () => {
     )
   })
 
+  it('records rate-limit attempts by hashed scope and timestamp', async () => {
+    const occurredAt = new Date('2026-10-22T18:00:00.000Z')
+
+    await database.rateLimitAttempt.create({
+      data: { scopeHash: 'a'.repeat(64), occurredAt },
+    })
+    const attempts = await database.rateLimitAttempt.count({
+      where: { scopeHash: 'a'.repeat(64), occurredAt: { gte: occurredAt } },
+    })
+
+    expect(attempts).toBe(1)
+  })
+
   it('enforces identity and tenancy uniqueness constraints', async () => {
     const ownerId = randomUUID()
     const tenantId = randomUUID()

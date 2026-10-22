@@ -7,6 +7,7 @@ const localEnvironment = {
   MAIL_FROM: 'noreply@tenvero.local',
   SMTP_HOST: 'localhost',
   SMTP_PORT: '1025',
+  AUTH_RATE_LIMIT_SECRET: 'local-rate-limit-secret-must-be-at-least-32-chars',
 }
 
 describe('parseAppEnv', () => {
@@ -22,6 +23,7 @@ describe('parseAppEnv', () => {
     [{ ...localEnvironment, DATABASE_URL: undefined }],
     [{ ...localEnvironment, APP_ORIGIN: 'not-a-url' }],
     [{ ...localEnvironment, MAIL_FROM: 'not-an-email' }],
+    [{ ...localEnvironment, AUTH_RATE_LIMIT_SECRET: 'too-short' }],
   ])('rejects an invalid application environment', (environment) => {
     expect(() => parseAppEnv(environment)).toThrow('Invalid application environment')
   })

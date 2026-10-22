@@ -74,6 +74,15 @@ model MagicLink {
   @@map("magic_links")
 }
 
+model RateLimitAttempt {
+  id         String   @id @default(uuid()) @db.Uuid
+  scopeHash  String   @map("scope_hash") @db.VarChar(64)
+  occurredAt DateTime @map("occurred_at") @db.Timestamptz(6)
+
+  @@index([scopeHash, occurredAt])
+  @@map("rate_limit_attempts")
+}
+
 model Property {
   id        String    @id @default(uuid()) @db.Uuid
   ownerId   String    @map("owner_id") @db.Uuid
