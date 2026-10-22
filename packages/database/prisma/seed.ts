@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto'
+import { loadDatabaseEnvironment } from '../load-environment.js'
 import { Prisma } from '../src/generated/client.js'
 import { createDatabaseClient } from '../src/client.js'
+
+loadDatabaseEnvironment()
 
 const databaseUrl = process.env.DATABASE_URL
 

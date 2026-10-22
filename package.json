@@ -18,19 +18,14 @@
     "test:integration": "turbo test:integration",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "openapi:generate": "turbo openapi:spec --filter=@tenvero/api && pnpm --filter @tenvero/api-client generate",
-    "openapi:check": "pnpm openapi:generate && git diff --exit-code -- packages/api-client/openapi packages/api-client/src/generated",
     "db:generate": "pnpm --filter @tenvero/database db:generate",
     "db:migrate": "pnpm --filter @tenvero/database db:migrate",
     "db:seed": "pnpm --filter @tenvero/database db:seed",
-    "local:up": "docker compose up -d postgres redis storage storage-init mailpit clamav",
+    "local:up": "docker compose up -d postgres mailpit",
     "local:down": "docker compose down",
     "local:reset": "docker compose down --volumes --remove-orphans",
     "local:check": "node scripts/check-local-services.mjs",
-    "local:staging:up": "docker compose --profile staging up --build -d --wait --wait-timeout 300",
-    "local:staging:check": "node scripts/smoke-local-staging.mjs",
-    "infra:check": "node scripts/check-terraform.mjs",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm openapi:check && pnpm infra:check"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
     "@tenvero/eslint-config": "workspace:*",

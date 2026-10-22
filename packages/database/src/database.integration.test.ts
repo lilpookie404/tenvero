@@ -127,6 +127,139 @@ describe('database foundation', () => {
     )
   })
 
+  it('enforces identity and tenancy uniqueness constraints', async () => {
+    const ownerId = randomUUID()
+    const tenantId = randomUUID()
+    const propertyId = randomUUID()
+    const tenancyId = randomUUID()
+    const invitationId = randomUUID()
+    const now = new Date().toISOString()
+    const later = new Date(Date.now() + 60_000).toISOString()
+
+    await database.$executeRawUnsafe(
+      `INSERT INTO accounts (id, email, created_at, updated_at) VALUES ('${ownerId}', 'owner@example.com', '${now}', '${now}')`,
+    )
+    await expect(
+      database.$executeRawUnsafe(
+        `INSERT INTO accounts (id, email, created_at, updated_at) VALUES ('${randomUUID()}', 'owner@example.com', '${now}', '${now}')`,
+      ),
+    ).rejects.toThrow()
+    await expect(
+      database.$executeRawUnsafe(
+        `INSERT INTO accounts (id, email, created_at, updated_at) VALUES ('${randomUUID()}', 'Owner@Example.com', '${now}', '${now}')`,
+      ),
+    ).rejects.toThrow()
+
+    await database.$executeRawUnsafe(
+      `INSERT INTO properties (id, owner_id, address, created_at, updated_at) VALUES ('${propertyId}', '${ownerId}', '12 Park Street', '${now}', '${now}')`,
+    )
+    await database.$executeRawUnsafe(
+      `INSERT INTO tenancies (id, property_id, status, created_at, updated_at) VALUES ('${tenancyId}', '${propertyId}', 'ACTIVE', '${now}', '${now}')`,
+    )
+    await expect(
+      database.$executeRawUnsafe(
+        `INSERT INTO tenancies (id, property_id, status, created_at, updated_at) VALUES ('${randomUUID()}', '${propertyId}', 'ACTIVE', '${now}', '${now}')`,
+      ),
+    ).rejects.toThrow()
+
+    await database.$executeRawUnsafe(
+      `INSERT INTO accounts (id, email, created_at, updated_at) VALUES ('${tenantId}', 'tenant@example.com', '${now}', '${now}')`,
+    )
+    await database.$executeRawUnsafe(
+      `INSERT INTO tenancy_members (id, tenancy_id, account_id, created_at) VALUES ('${randomUUID()}', '${tenancyId}', '${tenantId}', '${now}')`,
+    )
+    await expect(
+      database.$executeRawUnsafe(
+        `INSERT INTO tenancy_members (id, tenancy_id, account_id, created_at) VALUES ('${randomUUID()}', '${tenancyId}', '${tenantId}', '${now}')`,
+      ),
+    ).rejects.toThrow()
+
+    await database.$executeRawUnsafe(
+      `INSERT INTO tenancy_invitations (id, tenancy_id, recipient_email, expires_at, created_at, updated_at) VALUES ('${invitationId}', '${tenancyId}', 'invitee@example.com', '${later}', '${now}', '${now}')`,
+    )
+    await expect(
+      database.$executeRawUnsafe(
+        `INSERT INTO tenancy_invitations (id, tenancy_id, recipient_email, expires_at, created_at, updated_at) VALUES ('${randomUUID()}', '${tenancyId}', 'invitee@example.com', '${later}', '${now}', '${now}')`,
+      ),
+    ).rejects.toThrow()
+    await expect(
+      database.$executeRawUnsafe(
+        `INSERT INTO tenancy_invitations (id, tenancy_id, recipient_email, expires_at, created_at, updated_at) VALUES ('${randomUUID()}', '${tenancyId}', 'Invitee@Example.com', '${later}', '${now}', '${now}')`,
+      ),
+    ).rejects.toThrow()
+  })
+
+  it('rejects duplicate magic-link and session token hashes', async () => {
+    const account = await database.account.create({
+      data: { email: 'token-owner@example.com' },
+    })
+    const expiresAt = new Date(Date.now() + 60_000)
+
+    await database.magicLink.create({
+      data: { email: account.email, tokenHash: 'magic-link-hash', expiresAt },
+    })
+    await expect(
+      database.magicLink.create({
+        data: { email: account.email, tokenHash: 'magic-link-hash', expiresAt },
+      }),
+    ).rejects.toThrow()
+    await expect(
+      database.$executeRawUnsafe(
+        `INSERT INTO magic_links (id, email, token_hash, expires_at, created_at) VALUES ('${randomUUID()}', 'Token-Owner@Example.com', 'other-magic-link-hash', '${expiresAt.toISOString()}', '${new Date().toISOString()}')`,
+      ),
+    ).rejects.toThrow()
+
+    await database.session.create({
+      data: { accountId: account.id, tokenHash: 'session-hash', expiresAt },
+    })
+    await expect(
+      database.session.create({
+        data: { accountId: account.id, tokenHash: 'session-hash', expiresAt },
+      }),
+    ).rejects.toThrow()
+  })
+
+  it('allows only one transaction to consume an invitation and create membership', async () => {
+    const owner = await database.account.create({ data: { email: 'concurrent-owner@example.com' } })
+    const tenant = await database.account.create({
+      data: { email: 'concurrent-tenant@example.com' },
+    })
+    const property = await database.property.create({
+      data: { ownerId: owner.id, address: '42 Concurrency Lane' },
+    })
+    const tenancy = await database.tenancy.create({
+      data: { propertyId: property.id, status: 'ACTIVE' },
+    })
+    const invitation = await database.tenancyInvitation.create({
+      data: {
+        tenancyId: tenancy.id,
+        recipientEmail: tenant.email,
+        expiresAt: new Date(Date.now() + 60_000),
+      },
+    })
+    const accept = () =>
+      database.$transaction(async (transaction) => {
+        const consumed = await transaction.tenancyInvitation.updateMany({
+          where: { id: invitation.id, acceptedAt: null, revokedAt: null },
+          data: { acceptedAt: new Date() },
+        })
+
+        if (consumed.count === 0) return 'already-accepted'
+
+        await transaction.tenancyMember.create({
+          data: { tenancyId: tenancy.id, accountId: tenant.id },
+        })
+        return 'accepted'
+      })
+
+    await expect(Promise.all([accept(), accept()])).resolves.toEqual(
+      expect.arrayContaining(['accepted', 'already-accepted']),
+    )
+    await expect(
+      database.tenancyMember.count({ where: { tenancyId: tenancy.id, accountId: tenant.id } }),
+    ).resolves.toBe(1)
+  })
+
   it('migrates legacy UUID request IDs to bounded text without losing their value', async () => {
     const legacyDatabaseName = `tenvero_legacy_${randomUUID().replaceAll('-', '')}`
     const legacyDatabaseUrl = new URL(adminDatabaseUrl)

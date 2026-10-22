@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createServer as createHttpServer } from 'node:http'
 import { createServer as createTcpServer } from 'node:net'
 import { after, before, describe, it } from 'node:test'
-import { checkHttpEndpoint, checkTcpExchange } from './check-local-services.mjs'
+import { checkHttpEndpoint, checkLocalServices, checkTcpExchange } from './check-local-services.mjs'
 
 function listen(server) {
   return new Promise((resolve, reject) => {
@@ -72,5 +72,21 @@ describe('local service checks', () => {
 
     assert.equal(result.status, 'down')
     assert.match(result.message, /refused|timeout|unavailable/iu)
+  })
+
+  it('checks only PostgreSQL and Mailpit and reports unavailable services as down', async () => {
+    const results = await checkLocalServices({
+      POSTGRES_HOST: '127.0.0.1',
+      POSTGRES_PORT: '1',
+      MAILPIT_HOST: '127.0.0.1',
+      MAILPIT_HTTP_PORT: '1',
+      LOCAL_CHECK_TIMEOUT_MS: '100',
+    })
+
+    assert.deepEqual(
+      results.map((result) => result.name),
+      ['postgres', 'mailpit'],
+    )
+    assert.ok(results.every((result) => result.status === 'down'))
   })
 })

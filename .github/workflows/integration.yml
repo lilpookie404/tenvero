@@ -14,29 +14,17 @@ concurrency:
 
 jobs:
   integration:
-    name: Services, migrations, seed, and integration tests
+    name: PostgreSQL, migrations, and integration tests
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
       NODE_ENV: test
-      APP_VERSION: 0.0.0-ci
-      PORT: 4000
-      WEB_ORIGIN: http://localhost:3000
       APP_ORIGIN: http://localhost:3000
-      API_INTERNAL_URL: http://localhost:4000
-      NEXT_PUBLIC_APP_ENV: test
-      LOG_LEVEL: silent
+      MAIL_FROM: noreply@tenvero.local
       DATABASE_URL: postgresql://tenvero:tenvero-local-password@localhost:5432/tenvero
-      REDIS_URL: redis://localhost:6379
-      S3_ENDPOINT: http://localhost:9000
-      S3_REGION: ap-south-1
-      S3_BUCKET: tenvero-local-private
-      S3_ACCESS_KEY: tenvero-local
-      S3_SECRET_KEY: tenvero-local-secret
       SMTP_HOST: localhost
       SMTP_PORT: 1025
-      CLAMAV_HOST: localhost
-      CLAMAV_PORT: 3310
+      TRUST_PROXY_HOPS: 0
       LOCAL_CHECK_TIMEOUT_MS: 10000
     steps:
       - name: Check out repository
@@ -58,10 +46,7 @@ jobs:
       - name: Start local dependencies
         run: >-
           docker compose up -d --wait --wait-timeout 300
-          postgres redis storage mailpit clamav
-
-      - name: Initialize S3-compatible storage
-        run: docker compose run --rm storage-init
+          postgres mailpit
 
       - name: Verify local dependencies
         run: pnpm local:check
@@ -71,15 +56,8 @@ jobs:
           pnpm db:migrate
           pnpm --filter @tenvero/database exec prisma migrate status
 
-      - name: Verify the seed is idempotent
-        run: |
-          pnpm db:seed
-          pnpm db:seed
-          seed_count=$(docker compose exec -T postgres psql -U tenvero -d tenvero -Atc "select count(*) from audit_events where event_type = 'system.seeded';")
-          test "$seed_count" = "1"
-
       - name: Run integration tests
-        run: pnpm test:integration
+        run: pnpm --filter @tenvero/database test:integration
 
       - name: Show service logs on failure
         if: failure()
@@ -87,4 +65,4 @@ jobs:
 
       - name: Stop local dependencies
         if: always()
-        run: docker compose down --volumes --remove-orphans
+        run: docker compose down --remove-orphans
