@@ -43,3 +43,20 @@ test('the repository contains only the lean application workspaces', () => {
   )
   for (const path of retiredPaths) assert.equal(existsSync(new URL(path, root)), false, path)
 })
+
+test('current operating documentation does not describe retired architecture', () => {
+  const retiredTerms =
+    /NestJS|OpenAPI|Redis|LocalStack|ClamAV|Terraform|apps\/api|packages\/api-client/u
+  const currentDocumentation = [
+    'README.md',
+    'docs/architecture.md',
+    'docs/context/DECISIONS.md',
+    'docs/context/PROJECT.md',
+    'docs/context/STATE.md',
+    'docs/runbooks/local-development.md',
+  ]
+
+  for (const path of currentDocumentation) {
+    assert.doesNotMatch(readFileSync(new URL(path, root), 'utf8'), retiredTerms, path)
+  }
+})

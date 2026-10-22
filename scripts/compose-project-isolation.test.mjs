@@ -15,7 +15,7 @@ function renderedNetworkName(projectName) {
   )
   const configuration = JSON.parse(output)
 
-  return configuration.networks['tenvero-local'].name
+  return configuration.networks.default.name
 }
 
 test('isolates the Compose network by explicit project name', () => {

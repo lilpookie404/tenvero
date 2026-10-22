@@ -94,30 +94,11 @@ export async function checkLocalServices(env = process.env) {
       port: Number(env.POSTGRES_PORT ?? 5432),
       timeoutMs,
     }),
-    checkTcpExchange('redis', {
-      host: env.REDIS_HOST ?? '127.0.0.1',
-      port: Number(env.REDIS_PORT ?? 6379),
-      payload: '*1\r\n$4\r\nPING\r\n',
-      expected: 'PONG',
-      timeoutMs,
-    }),
-    checkHttpEndpoint(
-      'storage',
-      `http://${env.S3_HOST ?? '127.0.0.1'}:${env.S3_PORT ?? '4566'}/_localstack/health`,
-      timeoutMs,
-    ),
     checkHttpEndpoint(
       'mailpit',
       `http://${env.MAILPIT_HOST ?? '127.0.0.1'}:${env.MAILPIT_HTTP_PORT ?? '8025'}/api/v1/info`,
       timeoutMs,
     ),
-    checkTcpExchange('clamav', {
-      host: env.CLAMAV_HOST ?? '127.0.0.1',
-      port: Number(env.CLAMAV_PORT ?? 3310),
-      payload: 'zPING\0',
-      expected: 'PONG',
-      timeoutMs,
-    }),
   ])
 }
 

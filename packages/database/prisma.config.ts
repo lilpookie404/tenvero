@@ -1,4 +1,7 @@
 import { defineConfig } from 'prisma/config'
+import { loadDatabaseEnvironment } from './load-environment.js'
+
+loadDatabaseEnvironment()
 
 const databaseUrl = process.env.DATABASE_URL
 
