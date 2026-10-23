@@ -93,31 +93,31 @@ git commit -m "feat: add passwordless authentication"
 - Consumes Task 1’s authenticated actor `{ accountId: string; email: string }`.
 - Produces `createProperty`, `createTenancy`, `inviteTenant`, `revokeInvitation`, `acceptInvitation`, and `getWorkspace(actor)` server functions.
 
-- [ ] **Step 1: Write failing domain tests**
+- [x] **Step 1: Write failing domain tests**
 
 Cover owner-only property/tenancy/invitation creation, recipient-email matching, expiry and revocation, foreign-resource denial, and concurrent acceptance yielding one membership.
 
-- [ ] **Step 2: Run focused tests to verify failure**
+- [x] **Step 2: Run focused tests to verify failure**
 
 Run: `pnpm --filter @tenvero/web test -- workspace/service.test.ts`
 
 Expected: FAIL because authorization and domain operations do not exist.
 
-- [ ] **Step 3: Implement policy checks and transactional invitation acceptance**
+- [x] **Step 3: Implement policy checks and transactional invitation acceptance**
 
 Derive all authority from the authenticated actor. In one Prisma transaction, validate invitation state and recipient email, atomically consume it, then create the membership; convert the repeat path into a safe idempotent result.
 
-- [ ] **Step 4: Project responses by role**
+- [x] **Step 4: Project responses by role**
 
 Return owner invitation details only to owners. Return tenants only property address, active tenancy status, owner display name, and accepted tenant display names.
 
-- [ ] **Step 5: Run Task 2 verification**
+- [x] **Step 5: Run Task 2 verification**
 
 Run: `pnpm --filter @tenvero/web test && pnpm --filter @tenvero/database test:integration`
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add apps/web packages/database

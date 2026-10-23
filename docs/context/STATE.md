@@ -24,4 +24,4 @@ Task 1 of the approved shared-tenancy-workspace plan is committed on PR #8: pass
 
 ## Next work
 
-Task 2: implement authorized tenancy operations from `docs/superpowers/plans/2026-10-22-shared-tenancy-workspace.md`. Task 1 is committed locally.
+Task 2 is complete on local branch `codex/authorized-tenancy`: owner-gated tenancy operations, recipient-bound invitations, transactional idempotent acceptance, and role-safe workspace projections are implemented. Verification on 2026-10-23: `pnpm --filter @tenvero/database test:integration` passed (8 tests) and `pnpm check` passed. Task 1 is merged on `main`; Task 2 awaits commit and review.
