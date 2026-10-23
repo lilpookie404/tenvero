@@ -16,12 +16,25 @@ export function createWorkspaceService({ database }: { database: TenveroDatabase
     },
     async inviteTenant(actor: WorkspaceActor, tenancyId: string, recipientEmail: string) {
       await requireOwnedTenancy(database, actor, tenancyId)
-      return database.tenancyInvitation.create({
-        data: {
-          tenancyId,
-          recipientEmail: recipientEmail.trim().toLowerCase(),
-          expiresAt: new Date(Date.now() + INVITATION_TTL_MS),
-        },
+      const normalizedEmail = recipientEmail.trim().toLowerCase()
+      return database.$transaction(async (transaction) => {
+        await transaction.tenancyInvitation.updateMany({
+          where: {
+            tenancyId,
+            recipientEmail: normalizedEmail,
+            acceptedAt: null,
+            revokedAt: null,
+            expiresAt: { lt: new Date() },
+          },
+          data: { revokedAt: new Date() },
+        })
+        return transaction.tenancyInvitation.create({
+          data: {
+            tenancyId,
+            recipientEmail: normalizedEmail,
+            expiresAt: new Date(Date.now() + INVITATION_TTL_MS),
+          },
+        })
       })
     },
     async revokeInvitation(actor: WorkspaceActor, invitationId: string) {

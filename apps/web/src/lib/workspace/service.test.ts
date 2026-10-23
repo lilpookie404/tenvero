@@ -72,6 +72,17 @@ describe('workspace service', () => {
     expect(database.tenancyMember.create).not.toHaveBeenCalled()
   })
 
+  it('denies invitation acceptance by a different email address', async () => {
+    const database = createDatabase()
+    database.tenancyInvitation.findFirst.mockResolvedValue(null)
+    const service = createWorkspaceService({ database: database as never })
+
+    await expect(
+      service.acceptInvitation(owner, '00000000-0000-4000-8000-000000000031'),
+    ).rejects.toThrow('Not found')
+    expect(database.tenancyInvitation.updateMany).not.toHaveBeenCalled()
+  })
+
   it('treats a concurrent second acceptance as already accepted', async () => {
     const database = createDatabase()
     database.tenancyInvitation.findFirst.mockResolvedValue({
@@ -106,6 +117,27 @@ describe('workspace service', () => {
         where: { id: '00000000-0000-4000-8000-000000000033', acceptedAt: null, revokedAt: null },
       }),
     )
+  })
+
+  it('revokes an expired invitation before resending it to the same recipient', async () => {
+    const database = createDatabase()
+    database.tenancy.findFirst.mockResolvedValue({ id: tenancyId })
+    database.tenancyInvitation.create.mockResolvedValue({
+      id: '00000000-0000-4000-8000-000000000034',
+    })
+    const service = createWorkspaceService({ database: database as never })
+
+    await service.inviteTenant(owner, tenancyId, tenant.email)
+
+    const update = database.tenancyInvitation.updateMany.mock.calls[0]?.[0] as {
+      where: { tenancyId: string; recipientEmail: string; acceptedAt: null; revokedAt: null }
+    }
+    expect(update.where).toMatchObject({
+      tenancyId,
+      recipientEmail: tenant.email,
+      acceptedAt: null,
+      revokedAt: null,
+    })
   })
 
   it('omits invitation and email data from a tenant workspace', async () => {
