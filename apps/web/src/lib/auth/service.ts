@@ -13,7 +13,7 @@ type MagicLink = {
   revokedAt: Date | null
 }
 
-type Account = { id: string; email: string }
+type Account = { id: string; email: string; displayName?: string | null }
 
 export type AuthDatabase = {
   rateLimitAttempt: {
@@ -138,13 +138,19 @@ export function createAuthService({
         data: { displayName: displayName.trim() },
       })
     },
-    async getSession(token: string): Promise<{ accountId: string; email: string } | null> {
+    async getSession(
+      token: string,
+    ): Promise<{ accountId: string; email: string; displayName: string | null } | null> {
       const session = await database.session.findUnique({
         where: { tokenHash: createHash('sha256').update(token).digest('hex') },
         include: { account: true },
       })
       if (!session || session.expiresAt <= new Date() || session.revokedAt) return null
-      return { accountId: session.account.id, email: session.account.email }
+      return {
+        accountId: session.account.id,
+        email: session.account.email,
+        displayName: session.account.displayName ?? null,
+      }
     },
     async logout(sessionToken: string) {
       await database.session.updateMany({

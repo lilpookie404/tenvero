@@ -136,27 +136,27 @@ git commit -m "feat: add authorized tenancy operations"
 - Consumes Task 1 auth helpers and Task 2 workspace functions directly from server code.
 - Produces an owner setup/invitation flow and a tenant-safe workspace for Task 4.
 
-- [ ] **Step 1: Write failing page and form tests**
+- [x] **Step 1: Write failing page and form tests**
 
 Assert unauthenticated visitors are directed to sign-in; new accounts must complete a profile; owners can create a property/tenancy and invite a tenant; tenant markup contains no email, invitation, or audit data.
 
-- [ ] **Step 2: Run focused tests to verify failure**
+- [x] **Step 2: Run focused tests to verify failure**
 
 Run: `pnpm --filter @tenvero/web test -- workspace`
 
 Expected: FAIL because the pages and forms do not exist.
 
-- [ ] **Step 3: Implement server-rendered pages and small client forms**
+- [x] **Step 3: Implement server-rendered pages and small client forms**
 
 Use Server Actions for authenticated mutations. The consume page reads a fragment token client-side, posts it once, removes it with `history.replaceState`, and redirects without rendering it.
 
-- [ ] **Step 4: Run Task 3 verification**
+- [x] **Step 4: Run Task 3 verification**
 
 Run: `pnpm --filter @tenvero/web test && pnpm --filter @tenvero/web typecheck && pnpm --filter @tenvero/web build`
 
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add apps/web

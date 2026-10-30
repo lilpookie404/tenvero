@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 export default function HomePage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-4xl flex-col justify-center px-6 py-16">
@@ -9,6 +11,9 @@ export default function HomePage() {
         A shared record for owners and tenants, built with privacy and clear consent from the
         beginning.
       </p>
+      <Link className="mt-8 w-fit rounded bg-[var(--juniper)] px-4 py-2 text-white" href="/auth/sign-in">
+        Sign in
+      </Link>
     </main>
   )
 }

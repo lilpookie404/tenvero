@@ -136,7 +136,7 @@ describe('authentication service', () => {
     sessionFindUnique.mockResolvedValueOnce({
       expiresAt: new Date(Date.now() + 60_000),
       revokedAt: null,
-      account: { id: 'account-1', email: 'owner@example.com' },
+      account: { id: 'account-1', email: 'owner@example.com', displayName: 'Owner' },
     })
     sessionFindUnique.mockResolvedValueOnce({
       expiresAt: new Date(Date.now() - 1),
@@ -148,6 +148,7 @@ describe('authentication service', () => {
     await expect(service.getSession('a'.repeat(64))).resolves.toEqual({
       accountId: 'account-1',
       email: 'owner@example.com',
+      displayName: 'Owner',
     })
     await expect(service.getSession('a'.repeat(64))).resolves.toBeNull()
   })
